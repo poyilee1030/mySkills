@@ -48,8 +48,14 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 
 ## 4. 文件同步(隨 PR,不欠帳)
 
-1. `docs/stepN-detail.html`:複製共用模板(色票勿改),六章節必含
-   (目標/背景知識/實作步驟/驗收證據/踩坑記錄/參考資料);
+1. `docs/stepN-detail.html`:動筆前**先用 Skill 工具載入
+   `incremental-html-textbook`**,照它的規範寫這一章——
+   code 驗證通過才動筆、真實性鐵律(輸出實跑實算、節錄與現碼一致)、
+   常見錯誤素材取自本 step 真踩過的坑、收尾連動(前章導覽/目錄/進度檔)。
+   **repo 既有慣例優先**於該 skill 的通用預設:模板與章節結構照
+   CLAUDE.md(例:複製共用模板、色票勿改、六章節必含——
+   目標/背景知識/實作步驟/驗收證據/踩坑記錄/參考資料);
+   該 skill 提到的設施(index 卡片、check_book.py)repo 沒有就不硬套。
    背景知識寫 ROADMAP 指定給本 step 的教學主題,寫給三個月後的自己。
 2. ROADMAP:本 step checklist 打勾;實作中裁決的決策(方向、取捨)
    回寫決策記錄。
@@ -75,6 +81,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 - [ ] 驗收標準全數通過,證據在 PR 描述
 - [ ] 行為差異逐筆歸因到本 step 改動;其餘指標在基線容差內
 - [ ] 編排腳本入庫且自我終結(退出前 pgrep 無殘留)
-- [ ] detail 頁六章節完整,教學主題照 ROADMAP 指定
+- [ ] detail 頁照 `incremental-html-textbook` 規範寫成(真實性鐵律、
+      收尾連動),六章節完整,教學主題照 ROADMAP 指定
 - [ ] ROADMAP 打勾、README 照實、memory / CLAUDE.md 更新
 - [ ] self-review 已做且發現項已分流(當場修 / 排後續 step)
