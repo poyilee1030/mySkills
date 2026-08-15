@@ -1,19 +1,24 @@
 ---
 name: step-execution
-description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 實作 → 對照基線驗證 → detail 頁與文件同步 → self-review → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
+description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 實作 → 對照基線驗證 → 文件同步 → self-review → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
 ---
 
 # 執行一個 ROADMAP step(step-execution)
 
-目標產出:一個可合併的 PR——驗收證據貼在 PR 描述、`docs/stepN-detail.html`
-隨 PR、ROADMAP 打勾、行為改變對照基線可逐筆歸因。
+目標產出:一個可合併的 PR——驗收證據貼在 PR 描述、ROADMAP 打勾、
+行為改變對照基線可逐筆歸因。
+
+> **本 skill 不產出教材頁,也不載入任何教材 skill。**
+> 驗收證據與踩坑的落腳處由 repo 慣例決定(PR 描述、`docs/baseline.md` 之類);
+> repo 沒有規定就只貼 PR 描述。要寫教材是另一件事,另外叫那個 skill。
 
 ## 1. 讀基準(寫任何程式碼之前)
 
 1. 讀 ROADMAP 該 step 的**內容 checklist 與驗收標準**;確認每項驗收量測
    的是哪一端(下游系統的輸出端優先;下游還不存在時,退而量自家輸出,
    但 ROADMAP 必須有未來 step 在真下游收口)。
-2. 讀**前一步 detail 頁的驗收證據與踩坑**:基線數據是本 step 的對照組,
+2. 讀**前一步的驗收證據與踩坑紀錄**(在哪照 repo 慣例找:PR 描述、
+   `docs/baseline.md` 之類):基線數據是本 step 的對照組,
    坑單是地雷圖——特別注意坑的「變體」,同族問題常換個位置再出現
    (例:系統 setup.bash 吃 `set -u` 修了,workspace 的 install/setup.bash
    又踩一次)。
@@ -39,8 +44,8 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
      (例:輸出 500→497,少的 3 筆正是基線記錄的那 3 筆假原點);
    - **基線不回歸**:其餘指標落在基線存證寫明的容差內;
      基線沒寫容差就本輪量測後補寫回去。
-3. 編排腳本的改動與新踩的坑修進**腳本本體**並入庫(`scripts/`),
-   detail 頁記錄始末——坑只記文件等於下輪重踩。
+3. 編排腳本的改動與新踩的坑修進**腳本本體**並入庫(`scripts/`)——
+   坑只記在文件裡等於下輪重踩。
 4. 腳本自我終結:timeout + trap;訊號送 process group
    (`setsid` + `kill -- -$PGID`)或 `pkill` 直接找 binary,
    不打 wrapper/launcher 的 PID(不會轉發);
@@ -48,17 +53,11 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 
 ## 4. 文件同步(隨 PR,不欠帳)
 
-1. `docs/stepN-detail.html`:動筆前**先用 Skill 工具載入
-   `incremental-html-textbook`**,照它的規範寫這一章——
-   code 驗證通過才動筆、真實性鐵律(輸出實跑實算、節錄與現碼一致)、
-   常見錯誤素材取自本 step 真踩過的坑、收尾連動(前章導覽/目錄/進度檔)。
-   **repo 既有慣例優先**於該 skill 的通用預設:模板與章節結構照
-   CLAUDE.md(例:複製共用模板、色票勿改、六章節必含——
-   目標/背景知識/實作步驟/驗收證據/踩坑記錄/參考資料);
-   該 skill 提到的設施(index 卡片、check_book.py)repo 沒有就不硬套。
-   背景知識寫 ROADMAP 指定給本 step 的教學主題,寫給三個月後的自己。
-2. ROADMAP:本 step checklist 打勾;實作中裁決的決策(方向、取捨)
+1. ROADMAP:本 step checklist 打勾;實作中裁決的決策(方向、取捨)
    回寫決策記錄。
+2. 基線與踩坑:本 step 的驗收數字、對照方法與容差、踩到的坑
+   (寫「**原本以為**什麼」而不只是「正解是什麼」),
+   追加到 repo 慣例指定的落腳處——下一個 step 的第 1 步要讀它。
 3. README 進度**照實寫**:哪段驗證過、哪段還沒;已知坑清單同步。
 4. memory / CLAUDE.md:進度快照、新慣例、可重用的新坑。
 
@@ -72,7 +71,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
    PR 管道照 repo 慣例(CLAUDE.md / memory 記載,例如 token 走 API
    而非 gh)。
 
-**PR 開出 ≠ 完工**:等 review / 合併;review 修正後,detail 頁、坑單、
+**PR 開出 ≠ 完工**:等 review / 合併;review 修正後,基線紀錄、坑單、
 程式註解與實測結果不留矛盾;原標注「留待之後修」的項目若提前修掉,
 原記錄標注結案。
 
@@ -81,7 +80,6 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 - [ ] 驗收標準全數通過,證據在 PR 描述
 - [ ] 行為差異逐筆歸因到本 step 改動;其餘指標在基線容差內
 - [ ] 編排腳本入庫且自我終結(退出前 pgrep 無殘留)
-- [ ] detail 頁照 `incremental-html-textbook` 規範寫成(真實性鐵律、
-      收尾連動),六章節完整,教學主題照 ROADMAP 指定
-- [ ] ROADMAP 打勾、README 照實、memory / CLAUDE.md 更新
+- [ ] ROADMAP 打勾、基線與踩坑紀錄已追加、README 照實、
+      memory / CLAUDE.md 更新
 - [ ] self-review 已做且發現項已分流(當場修 / 排後續 step)
