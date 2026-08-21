@@ -26,6 +26,10 @@ description: Grow a self-contained dark-theme HTML textbook chapter-by-chapter A
 - 複製後第一件事：**刪掉上一章特有、本章用不到的 CSS 元件**（否則死 CSS 沿鏈累積）。
 - 全書固定的視覺語言不可漂移：「色彩＝執行者」legend（每個顏色固定代表一種執行者，
   如 CPU／組語 stub／C／外部硬體）、pagenav、hero、常見錯誤格網的樣式與語意全書一致。
+- **機制圖一律手繪 inline SVG**（資料流、層級、時序、狀態轉移、量值比較），
+  配 `viewBox` + `width:100%`、`role="img"`、圖說寫結論。畫法、契約 class 與驗收指令見
+  姊妹 skill 的 [`../completed-repo-to-html-textbook/assets/svg-figures.md`](../completed-repo-to-html-textbook/assets/svg-figures.md)——
+  那份圖表契約兩個 skill 共用，本 skill 只是把 CSS 貼進每頁而非連結共用樣式表。
 
 ## 章節骨架（實戰驗證過的形狀）
 
@@ -33,9 +37,9 @@ description: Grow a self-contained dark-theme HTML textbook chapter-by-chapter A
    檔案（新增檔標色）。
 2. **為什麼需要這一步**：先講痛點與動機，再講機制。
 3. **全景旅程圖**：一次典型事件經過的每一站（如「一個 tick 的完整旅程」），
-   色彩＝執行者，方框可點跳到對應小節。
+   手繪 SVG、色彩＝執行者，方框可點跳到對應小節。
 4. **分節深入**：「貼一段、講一段」，解釋 why 而非複述 code。概念值得的話為它
-   發明**客製圖**（HTML/CSS grid/flex 版面圖，優於 ASCII）甚至**互動 widget**
+   發明**客製圖**（手繪 inline SVG）甚至**互動 widget**
    （如分頻計算機）——內容決定元件，不是元件庫決定內容。
 5. **模組分工**：依賴方向圖、初始化順序、與上一步的關係。
 6. **驗證：實測輸出逐行標注**：貼真跑出來的輸出，行尾放圓形標記、下方逐點對照解讀

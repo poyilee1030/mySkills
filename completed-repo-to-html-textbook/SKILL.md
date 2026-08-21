@@ -17,6 +17,7 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 
 本 skill 目錄附帶可直接複用的資產：
 - `assets/style.css` — 深色主題樣式表（所有 class 契約的唯一來源）
+- `assets/svg-figures.md` — 手繪 inline SVG 圖的畫法、契約 class 與驗收（圖表的唯一來源）
 - `assets/enhance.js` — C/GAS/shell 語法上色、`data-hot` 行強調、`«N»` 標注、自動本章目錄
 - `scripts/inline_assets.py` — 把 CSS/JS 內嵌進所有 HTML（冪等，可重跑）
 - `scripts/check_links.py` — 內部連結與 prev/next 導覽鏈驗收
@@ -69,7 +70,14 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
    - **行級強調**：`<pre data-hot="3,5-7">` 把教學重點行加上底色與左邊條（JS 處理；
      原始碼在 source 保持純文字，逐字 diff 不受影響——請優先用這個，不要手寫 span）
    - 終端指令 `<pre class="shell">`、GAS 組語 `<pre class="asm">`（`.S` 檔一律用這個，
-     不然 C 上色會誤傷）、ASCII 圖 `<pre class="diagram">`
+     不然 C 上色會誤傷）
+   - **機制圖一律手繪 inline SVG**：`<figure class="fig"><svg viewBox="0 0 900 H" role="img"
+     aria-label="…">…</svg><figcaption>…</figcaption></figure>`。資料流、層級、時序、
+     狀態轉移、量值比較都畫成 SVG——進得了 git、改得動、離線可讀、字級配色跟著全書走。
+     畫法、契約 class（`.s-lbl` `.s-sm` `.s-mono` `.s-box`）與驗收指令見
+     [`assets/svg-figures.md`](assets/svg-figures.md)。目錄樹這類純文字排列留給
+     `<pre class="diagram">`
+   - 公式／定義塊 `<div class="eq">`、並排小卡 `<div class="cardgrid"><div class="card">…`
    - **標注版終端輸出**：`pre.shell` 的行尾寫 `«1»`（JS 轉成圓形標記），下方配
      `<ol class="notes"><li><span class="mk">1</span>解讀…</li></ol>` 逐點對照——
      「實測輸出逐行解讀」是驗證章的招牌寫法，輸出必須是真跑出來的
@@ -81,8 +89,7 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
    - 測驗 `<details class="quiz"><summary>題目</summary><p>詳解</p></details>`
 6. 每章固定收尾三段：recap 框 → 自我測驗（3–5 題）→ 延伸閱讀（真實存在的資源）。
 7. **重章升級出口**：教學價值最高的一兩章，允許跳出共用元件庫，替核心概念手工設計
-   客製圖（HTML/CSS grid/flex 版面圖優於 ASCII，可以做成可點擊跳小節）甚至互動
-   widget（如分頻計算機）。規則：客製 CSS 放進該頁 `<style>` 補充（不改共用契約）、
+   客製圖（可點擊跳小節的 SVG）甚至互動 widget（如分頻計算機）。規則：客製 CSS 放進該頁 `<style>` 補充（不改共用契約）、
    手工上色的 `pre` 加 `class="manual"` 讓 enhance.js 跳過、頁面仍須通過連結驗收。
    這種章寫起來慢得多，動工前先向使用者說明會多花的時間。
 
