@@ -1,6 +1,6 @@
 ---
 name: step-execution
-description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 實作 → 對照基線驗證 → 文件同步 → self-review → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
+description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → self-review → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
 ---
 
 # 執行一個 ROADMAP step(step-execution)
@@ -36,9 +36,29 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
    排進 ROADMAP 後續 step,不順手修——step 之間的二分性
    (基線 PR vs 行為 PR)是事後排查的依據,不因「順手」破功。
 
-## 3. 驗證(對照基線,不是只看新行為)
+## 3. 測試先於實作(TDD)
 
-1. 驗收標準指定的單元測試先寫先跑。
+**先寫會紅的測試,再寫最少的碼讓它綠。** 不是實作完成後補測試。
+
+兩類分開處理:
+
+- **規格已存在的** —— 結束碼契約、跨模組的欄位/白名單、資料格式、CLI 介面、
+  ROADMAP 已經寫死的驗收標準。這些在動手之前就寫得出來,**沒有例外,一律先寫**。
+- **門檻要靠實測才知道的** —— 容差、取樣間隙、效能界線。先寫測試把**性質**寫死
+  (「每一筆都要落在文件記載的界線內」),常數留 placeholder 讓它紅,
+  跑完真實資料再填。**仍然是 red 先於 green**,不是事後補。
+
+**提交前確認每條測試都真的紅過一次。沒紅過的測試不算數。**
+
+⚠ 事後補測試有一個固定的失敗模式:**測試照著實作長,於是抄了同一個漏洞**。
+照實作長出來的測試發現不了實作漏掉什麼 —— 尤其是**跨模組的契約**
+(producer 會產出什麼 vs consumer 認得什麼)。要抓那一類,測試得從
+**對方的規格或原始碼**去長,不是從自己這邊的實作。
+
+## 4. 驗證(對照基線,不是只看新行為)
+
+1. 跑第 3 步先寫好的那批單元測試 —— 現在應該全綠。
+   (紅過才算數:沒看過它紅的測試,不知道它守不守得住。)
 2. E2E 用**上一步入庫的編排腳本**重跑(只加不換),兩件事分開驗:
    - **行為改變恰如預期**:差異要能逐筆歸因到本 step 的改動
      (例:輸出 500→497,少的 3 筆正是基線記錄的那 3 筆假原點);
@@ -51,7 +71,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
    不打 wrapper/launcher 的 PID(不會轉發);
    退出前 `pgrep` 驗證無殘留才准 exit 0。
 
-## 4. 文件同步(隨 PR,不欠帳)
+## 5. 文件同步(隨 PR,不欠帳)
 
 1. ROADMAP:本 step checklist 打勾;實作中裁決的決策(方向、取捨)
    回寫決策記錄。
@@ -61,7 +81,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 3. README 進度**照實寫**:哪段驗證過、哪段還沒;已知坑清單同步。
 4. memory / CLAUDE.md:進度快照、新慣例、可重用的新坑。
 
-## 5. Self-review → 開 PR
+## 6. Self-review → 開 PR
 
 1. 開 PR 前先做一輪 reviewer 級自審:正確性、慣例一致性、
    介面語意(單位/尺度、座標系、時間戳、QoS/可靠性模式)、
@@ -77,6 +97,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 
 ## 完工檢查
 
+- [ ] **測試先於實作**:每條都真的紅過一次,不是照著實作抄的
 - [ ] 驗收標準全數通過,證據在 PR 描述
 - [ ] 行為差異逐筆歸因到本 step 改動;其餘指標在基線容差內
 - [ ] 編排腳本入庫且自我終結(退出前 pgrep 無殘留)
