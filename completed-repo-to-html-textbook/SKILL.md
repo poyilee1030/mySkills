@@ -74,7 +74,7 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
    - **機制圖一律手繪 inline SVG**：`<figure class="fig"><svg viewBox="0 0 900 H" role="img"
      aria-label="…">…</svg><figcaption>…</figcaption></figure>`。資料流、層級、時序、
      狀態轉移、量值比較都畫成 SVG——進得了 git、改得動、離線可讀、字級配色跟著全書走。
-     畫法、契約 class（`.s-lbl` `.s-sm` `.s-mono` `.s-box`）與驗收指令見
+     畫法、契約 class（`.s-lbl` `.s-sm` `.s-mono` `.s-box` `.s-key`）與驗收指令見
      [`assets/svg-figures.md`](assets/svg-figures.md)。目錄樹這類純文字排列留給
      `<pre class="diagram">`
    - 公式／定義塊 `<div class="eq">`、並排小卡 `<div class="cardgrid"><div class="card">…`

@@ -20,6 +20,7 @@
 | `.s-sm` | 圖內次要說明（11.5px，muted） |
 | `.s-mono` | 圖內數值與座標刻度（等寬） |
 | `.s-box` | 一般方框的底＋描邊 |
+| `.s-key` | 圖內關鍵字／短程式碼片段（等寬，**必須自帶 `fill`**，見下） |
 
 ## 骨架
 
@@ -51,16 +52,38 @@
 - **直書標籤**用 `transform="rotate(-90 x y)"`，旋轉中心填該文字自己的座標。
 - 每個 `<svg>` 都要 `role="img"` 與 `aria-label`。
 - 圖內不引用外部字型、外部圖片、`<foreignObject>`；顏色用 `var(--...)` 或十六進位。
+- **圖內絕對不能出現 HTML-only 標籤**（`<b>` `<code>` `<span>` `<div>` `<p>` `<i>` …
+  共約 47 個）。它們在 SVG 裡會觸發 HTML5 的 foreign-content **breakout**：
+  解析器當場把 `<svg>` 關掉，後面全部當 HTML 讀 —— 結果是**那張圖一片空白**。
+  要粗體用 `<tspan font-weight="700">`，要換色用 `<tspan class="...">`。
+  ⚠ **XML parser 抓不到這件事**（`<b>` 在 XML 裡完全合法），所以「XML 驗證通過」
+  不代表圖顯示得出來。這條要專門檢查標籤名。
+- **每個文字 class 都要明確寫 `fill`**。沒寫的話吃 SVG 的預設值 —— **黑色**，
+  在深色主題上等於隱形。而且 class 規則的優先權高於 presentation attribute：
+  元素上寫 `fill="#fff"` 會被 class 裡的 `fill` 蓋掉，不是相反。
+  要覆寫就用另一個 class，或 inline `style`。
 
 ## 驗收
 
-寫完當章跑：
+`grep` 只夠當寫作中的快篩：
 
 ```bash
 grep -c 'viewBox' page.html                     # 每張 svg 都有
 grep -o '<svg[^>]*' page.html | grep -c 'role=' # 每張 svg 都有 role
 grep -cE '(src|href)="http' page.html           # 應為 0：無外部資源
 ```
+
+**要守得住得靠一支逐張驗的檢查器。** 現成的實作在
+`incremental-html-textbook/scripts/check_book.py`（批次 skill 的 `check_links.py`
+只驗連結與導覽鏈，圖表這段還沒接過去）—— 它逐張驗
+`viewBox` / `role` / `aria-label`、XML 合法性、**HTML-only 標籤**、圖號與出現順序、
+`marker id` 不撞，並用保守的字寬估算抓「字溢出方框」與「同列疊字」
+（沒有 renderer 的環境裡這是唯一守得住版面的辦法，寧可誤報不要漏）。
+
+⚠ **結構檢查通過 ≠ 看得見。** 上面全部通過的圖，仍然可能是一片空白（breakout）
+或字與底同色（`fill` 沒寫）。**新圖至少在深、淺兩個主題下各看一眼**；
+凡是能寫成檢查的（breakout 標籤集、沒有 `fill` 的文字 class）就寫進腳本，
+不要靠眼睛守 —— 眼睛會漏，而且下一個人不會知道要看什麼。
 
 ## 常見失誤
 
@@ -69,3 +92,6 @@ grep -cE '(src|href)="http' page.html           # 應為 0：無外部資源
 - 一張圖塞滿整個系統 → 拆成兩張，各自回答一個問題。
 - 用 `<img>` 外連或貼截圖 → 單檔自足失效，且日後改不動。
 - 圖說重複標題（「圖 3 — 架構圖」）→ 圖說要寫這張圖的**結論**。
+- 圖內用 `<b>`／`<code>` 做強調 → **整張圖不顯示**，而且 XML 驗證照樣過。用 `<tspan>`。
+- 新增文字 class 卻沒給 `fill` → 深色主題上隱形。自己看不到是因為你在淺色下寫的。
+- 只在自己的主題下看過就交章 → 兩個主題都要看。
