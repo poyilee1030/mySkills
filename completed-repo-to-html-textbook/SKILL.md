@@ -1,6 +1,6 @@
 ---
 name: completed-repo-to-html-textbook
-description: Turn a COMPLETED source-code repository into a multi-chapter, self-contained, dark-theme HTML textbook under docs/ (one chapter per HTML file), written sequentially chapter-by-chapter by this session itself (NO subagents, no fan-out), pausing after every chapter for the user to confirm before continuing, with verbatim-verified code quotes. Use when the repo is already done and the user asks to 把（寫好的）repo 做成教材/教學文件、generate an HTML tutorial book from an existing codebase, or 產生 docs/*.html 教材. If the user instead wants chapters written alongside ongoing PRs, use incremental-html-textbook.
+description: Turn a COMPLETED source-code repository into a multi-chapter, self-contained, dark-theme HTML textbook under docs/ (one chapter per HTML file), written sequentially chapter-by-chapter by this session itself (no subagent ghost-writing, no fan-out of the writing), pausing after every chapter for the user to confirm before continuing, with verbatim-verified code quotes. Use when the repo is already done and the user asks to 把（寫好的）repo 做成教材/教學文件、generate an HTML tutorial book from an existing codebase, or 產生 docs/*.html 教材. If the user instead wants chapters written alongside ongoing PRs, use incremental-html-textbook.
 ---
 
 # 完成的 repo → HTML 教材產生法（事後逐章成書）
@@ -103,9 +103,21 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 1. **先讀原始碼**：動筆前 `Read` 該章對應的檔案與函式（Phase 0 大綱已指定），不憑印象、不憑 README。
 2. **一次寫完整章**：整章一次 `Write` 成單一 `chNN.html`，寫到 `</html>` 為止才算完成，不留半成品。
 3. **當場查驗**：跑 Phase 3 的每章查驗清單（用腳本，不是目視）。
-4. **記錄查證到的事實**：結構大小、版本分界、實名 API、發現的 bug，累積成一份清單（見 Phase 3），後續章節不得與之矛盾。
-5. **停下來，回報並等使用者確認**——這是本 skill 的核心節奏：
+4. **冷讀這一章**（在停下來回報之前）：查驗抓的是「與 repo 不符」，
+   抓不到「**讀者手上少東西**」——寫章的就是剛讀完那份原始碼的 context，
+   那份 context 讓缺口隱形。方法見姊妹 skill
+   [`coldread`](../coldread/SKILL.md)。⚠ **這不違反「不用 subagent」** ——
+   那條禁的是**代筆**（沒讀過原始碼的人寫章只會編）；冷讀剛好相反，
+   它**只讀已完成的 HTML、不寫任何一個字**，而沒有 context 正是它的量具。
+   **逐章跑，不要累積到 Phase 3**：
+   詞彙的洞會沿著章鏈擴散（第 2 章沒交代的名詞，第 3–20 章都在用它），
+   而且「在全書第一次出現的地方交代」這條規則，寫到哪跑到哪最省事。
+   把回核後成立的項目**在本章當場修掉**，修不了的寫進第 5 步的回報。
+5. **記錄查證到的事實**：結構大小、版本分界、實名 API、發現的 bug，累積成一份清單（見 Phase 3），後續章節不得與之矛盾。
+6. **停下來，回報並等使用者確認**——這是本 skill 的核心節奏：
    - 一行摘要：檔名、節數、字數、引用了哪些原始碼與行號、查驗結果。
+   - **冷讀結果**：回核後成立幾項、當場修了什麼、哪幾項要補在**前面的章**
+     （首見處不在本章時）。
    - 本章挖到的 repo 問題，或「大綱與 repo 不符」之處（以 repo 為準，並說明大綱該怎麼修）。
    - 下一章預告：章名、對應原始碼、預計重點。
    - **然後停住**，等使用者說「繼續」才寫下一章。使用者可能要改大綱、調寫法、換順序或收工，照辦。
@@ -121,13 +133,16 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 
 ## Phase 3　查驗與一致性（教訓最多的階段）
 
-**冷讀**：查驗抓的是「與 repo 不符」，抓不到「讀者手上少東西」——
-寫章的就是讀完整份 repo 的那個 context，那份 context 讓缺口隱形。
-方法見姊妹 skill [`coldread`](../coldread/SKILL.md)（兩支審閱者的完整 prompt、
-結構性隔離、必要的防呆、回報怎麼回核）。
-本 skill 特有的兩點：**過濾要用全書尺度且含 `index.html`**（在全書第一次出現的地方
-交代，不是就地補；目錄頁扛著「這是什麼」而冷讀看不到它），
-以及**渲染那一類兩支都瞎**（見 [`assets/svg-figures.md`](assets/svg-figures.md)）。
+**冷讀在 Phase 2 逐章做**（見該處第 4 步），這裡只補三件本 skill 特有的：
+
+- **過濾要用全書尺度，而且含 `index.html`**：在**全書**第一次出現的地方交代，
+  不是就地補。目錄頁扛著「這本書是什麼」，而冷讀**結構上看不到它** ——
+  據此回報的「讀完不知道這在講什麼」要先打折再判。
+- **渲染那一類兩支都瞎**（一片空白、字與底同色）——
+  見 [`assets/svg-figures.md`](assets/svg-figures.md)，能寫成檢查的就寫進腳本。
+- ⚠ **這跟本 skill「不用 subagent」不衝突。** 那條禁的是**代筆** ——
+  沒讀過原始碼的人寫章只會編。冷讀剛好相反：**沒有 context 正是量具**，
+  而且它只讀已完成的 HTML、不寫任何一個字。
 
 **中斷韌性**（session limit 或 context 壓縮會打斷寫作，這是常態不是意外）：
 - 因為一章一停、且整章一次寫完，中斷最多只損失「正在寫的那一章」。
