@@ -26,6 +26,25 @@ description: Grow a self-contained dark-theme HTML textbook chapter-by-chapter A
 - 複製後第一件事：**刪掉上一章特有、本章用不到的 CSS 元件**（否則死 CSS 沿鏈累積）。
 - 全書固定的視覺語言不可漂移：「色彩＝執行者」legend（每個顏色固定代表一種執行者，
   如 CPU／組語 stub／C／外部硬體）、pagenav、hero、常見錯誤格網的樣式與語意全書一致。
+- **散文裡的 `<b>` 疊三個語意色**，沿用每章已有的 `--ok`／`--bad`／`--accent` token（不
+  另外發明新變數），直接掛在既有的 `<b>` 上，不是取代粗體：
+  ```css
+  b.hl-ok  { color: var(--ok); }     /* 驗證通過／修好了／正向結果 */
+  b.hl-bad { color: var(--bad); }    /* 缺陷／錯誤／反例／警告 */
+  b.hl-key { color: var(--accent); } /* 貫穿全章的關鍵詞或核心主張 */
+  ```
+  分類原則：**多數 `<b>` 維持不上色**——只挑「這句話是章節論點本身」「這是反覆
+  出現、串起前後文的關鍵詞」「這是驗證段落裡明確的通過／失敗結果」三種才上色，
+  比例抓五到六成算滿（全上色等於沒有重點）。同一個詞／同一句話在全章多處出現，
+  上色要一致，不要這裡紅那裡不紅。**先在一章做出中度／高度兩版讓使用者選，
+  確認滿版不會太雜再推廣到其他章**——直接對全書套用高強度版本、事後才發現太滿
+  要逐章退回，比先問一次貴得多。
+  ⚠ **只在既有 `<b>` 上加 `class`，不要動 `.pit`（常見錯誤格網）內部**——它的
+  症狀／後果／正解已經有自己一套灰階／綠色配色，疊加上去顏色種類會變多、反而更雜。
+  ⚠ 三個 class 都吃章節 `:root` 已定義的 token——**若某頁的調色盤沒有 `--bad`
+  （例如目錄頁 `index.html` 這種沒有 SVG 圖、沒抄全套色票的頁面），要先把
+  `--bad` 連同亮／暗兩個主題補進 `:root`，否則上色會靜默失效**（CSS 自訂屬性
+  找不到定義，`color` 直接被當成沒設定，肉眼看不出差別，也沒有任何報錯）。
 - **機制圖一律手繪 inline SVG**（資料流、層級、時序、狀態轉移、量值比較），
   配 `viewBox` + `width:100%`、`role="img"`、圖說寫結論。畫法、契約 class 與驗收指令見
   姊妹 skill 的 [`../completed-repo-to-html-textbook/assets/svg-figures.md`](../completed-repo-to-html-textbook/assets/svg-figures.md)——
