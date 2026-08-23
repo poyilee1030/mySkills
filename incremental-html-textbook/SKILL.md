@@ -81,7 +81,7 @@ description: Grow a self-contained dark-theme HTML textbook chapter-by-chapter A
 最大的盲點：**它讓數字為真，也讓缺口隱形。** 這類洞**不會被「真實性鐵律」抓到** ——
 它們與 repo 完全相符，只是讀者手上少東西。
 
-**方法在姊妹 skill [`coldread`](../coldread/SKILL.md)** ——
+**方法在姊妹 skill [`cold-read`](../cold-read/SKILL.md)** ——
 兩支審閱者的完整 prompt、結構性隔離的做法、必要的防呆、以及回報要怎麼回核，
 都在那裡。**寫完一章、上線之前跑一次。**
 

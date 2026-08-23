@@ -106,7 +106,7 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 4. **冷讀這一章**（在停下來回報之前）：查驗抓的是「與 repo 不符」，
    抓不到「**讀者手上少東西**」——寫章的就是剛讀完那份原始碼的 context，
    那份 context 讓缺口隱形。方法見姊妹 skill
-   [`coldread`](../coldread/SKILL.md)。⚠ **這不違反「不用 subagent」** ——
+   [`cold-read`](../cold-read/SKILL.md)。⚠ **這不違反「不用 subagent」** ——
    那條禁的是**代筆**（沒讀過原始碼的人寫章只會編）；冷讀剛好相反，
    它**只讀已完成的 HTML、不寫任何一個字**，而沒有 context 正是它的量具。
    **逐章跑，不要累積到 Phase 3**：
