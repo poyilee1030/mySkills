@@ -121,6 +121,14 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 
 ## Phase 3　查驗與一致性（教訓最多的階段）
 
+**冷讀**：查驗抓的是「與 repo 不符」，抓不到「讀者手上少東西」——
+寫章的就是讀完整份 repo 的那個 context，那份 context 讓缺口隱形。
+方法見姊妹 skill [`coldread`](../coldread/SKILL.md)（兩支審閱者的完整 prompt、
+結構性隔離、必要的防呆、回報怎麼回核）。
+本 skill 特有的兩點：**過濾要用全書尺度且含 `index.html`**（在全書第一次出現的地方
+交代，不是就地補；目錄頁扛著「這是什麼」而冷讀看不到它），
+以及**渲染那一類兩支都瞎**（見 [`assets/svg-figures.md`](assets/svg-figures.md)）。
+
 **中斷韌性**（session limit 或 context 壓縮會打斷寫作，這是常態不是意外）：
 - 因為一章一停、且整章一次寫完，中斷最多只損失「正在寫的那一章」。
 - 續寫前先盤點進度：`grep -L '</html>' docs/*.html` 找出截斷的半成品——這種檔**整份重寫**，不要接在斷點後面續。
