@@ -1,6 +1,6 @@
 ---
 name: step-execution
-description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → self-review → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
+description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → 冷讀章節 → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
 ---
 
 # 執行一個 ROADMAP step(step-execution)
@@ -11,6 +11,8 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 > **本 skill 不產出教材頁,也不載入任何教材 skill。**
 > 驗收證據與踩坑的落腳處由 repo 慣例決定(PR 描述、`docs/baseline.md` 之類);
 > repo 沒有規定就只貼 PR 描述。要寫教材是另一件事,另外叫那個 skill。
+> **唯一的例外在第 6 步**:章由教材 skill 寫,本 skill 只在開 PR 前把它交給
+> `cold-read` 掃一遍 —— 那是驗收關卡,不是寫作。
 
 ## 1. 讀基準(寫任何程式碼之前)
 
@@ -81,19 +83,35 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 3. README 進度**照實寫**:哪段驗證過、哪段還沒;已知坑清單同步。
 4. memory / CLAUDE.md:進度快照、新慣例、可重用的新坑。
 
-## 6. Self-review → 開 PR
+## 6. 冷讀章節 → 開 PR
 
-1. 開 PR 前先做一輪 reviewer 級自審:正確性、慣例一致性、
-   介面語意(單位/尺度、座標系、時間戳、QoS/可靠性模式)、
-   腳本品質(冪等 / fail loud / 自我終結)。
-2. 發現項分流:本 step 範圍內的當場修並重驗;行為級的排後續 step。
-3. 開 PR:驗收證據(指令輸出/數據表/截圖)貼 PR 描述;
+**程式碼自審不在這一步,不要自己補一輪。** code review 由使用者在 PR 開出
+**之後**、用一個**乾淨的 session** 跑 `/code-review`。乾淨是判準不是禮貌 ——
+寫出這份 code 的那份 context 會讓它自己的缺陷隱形,跟冷讀要解的是同一個問題
+(自審在同一個 session 裡做,等於用製造盲點的那雙眼睛找盲點)。
+
+1. repo 慣例有本 step 的教學章(`docs/stepNN.html`)時,開 PR 之前把**那一頁**
+   交給 `cold-read` skill。**只冷讀那一頁** —— ROADMAP、README、坑單、`scripts/`
+   都不冷讀(那些不是給沒有上下文的讀者看的)。
+   章本身由教材 skill 寫,必須先寫完、驗證過,才有東西可冷讀。
+   **repo 不產出 `stepNN.html` 的話,這一整步跳過,直接開 PR。**
+   ⚠ 跳過的條件只有一個:**那一頁不存在**。不是「來不及」、不是「這章看起來沒問題」、
+   也不是「這次改得很小」—— 那些都是 fail-open,跟本 repo「判準不准有跳過選項」
+   同一條線。頁在就一定要跑。
+2. 冷讀回報**一律回核之後才動手**:**觀察可信、推論不可信**,
+   回核的方法是「跑」不是「讀」。失效模式與防呆在那支 skill 裡,這裡不重述。
+3. 渲染類的洞(空白的圖、與底同色的字)冷讀看不到 —— 兩支審閱者讀的都是原始碼。
+   需要人眼時**明講「這一項要請你在深淺兩個主題各看一眼」**,
+   不要寫成自己驗過了。
+4. 發現項分流:本 step 範圍內的當場修並重驗;行為級的排後續 step。
+5. 開 PR:驗收證據(指令輸出/數據表/截圖)貼 PR 描述;
    PR 管道照 repo 慣例(CLAUDE.md / memory 記載,例如 token 走 API
    而非 gh)。
 
-**PR 開出 ≠ 完工**:等 review / 合併;review 修正後,基線紀錄、坑單、
-程式註解與實測結果不留矛盾;原標注「留待之後修」的項目若提前修掉,
-原記錄標注結案。
+**PR 開出 ≠ 完工**:PR 開出後使用者會在乾淨 session 跑 `/code-review`,
+那一輪的 findings 回來**同樣要分流**(範圍內當場修並重驗、行為級排後續 step)。
+等 review / 合併;review 修正後,基線紀錄、坑單、程式註解與實測結果不留矛盾;
+原標注「留待之後修」的項目若提前修掉,原記錄標注結案。
 
 ## 完工檢查
 
@@ -103,4 +121,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 - [ ] 編排腳本入庫且自我終結(退出前 pgrep 無殘留)
 - [ ] ROADMAP 打勾、基線與踩坑紀錄已追加、README 照實、
       memory / CLAUDE.md 更新
-- [ ] self-review 已做且發現項已分流(當場修 / 排後續 step)
+- [ ] 本 step 的教學章跑過 `cold-read`,回報**逐條回核**後才動手,發現項已分流
+      (repo 不產出 `stepNN.html` 就 N/A —— 只有「頁不存在」算 N/A)
+- [ ] 有跑冷讀的話:渲染類(深淺兩個主題)沒有人眼看過就在 PR 描述明講,不當成驗過
+- [ ] PR 開出後使用者在乾淨 session 跑的 `/code-review`,findings 已分流
