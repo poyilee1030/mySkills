@@ -16,9 +16,10 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 整個流程分五個階段，**順序不可顛倒**：大綱先核可 → 基礎建設定死模板 → 逐章撰寫（每章一停） → 查驗一致性 → 收尾工程。
 
 本 skill 目錄附帶可直接複用的資產：
-- `assets/style.css` — 深色主題樣式表（所有 class 契約的唯一來源）
+- `assets/style.css` — 深色主題樣式表（所有 class 契約的唯一來源；姊妹 skill
+  `incremental-html-textbook` 也共用這一份，所以改 class 名稱前要兩邊都查）
 - `assets/svg-figures.md` — 手繪 inline SVG 圖的畫法、契約 class 與驗收（圖表的唯一來源）
-- `assets/enhance.js` — C/GAS/shell 語法上色、`data-hot` 行強調、`«N»` 標注、自動本章目錄
+- `assets/enhance.js` — Python/C/GAS/shell 語法上色、`data-hot` 行強調、`«N»` 標注、自動本章目錄
 - `scripts/inline_assets.py` — 把 CSS/JS 內嵌進所有 HTML（冪等，可重跑）
 - `scripts/check_links.py` — 內部連結與 prev/next 導覽鏈驗收
 
@@ -72,8 +73,12 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
      在 `figure.listing` 裡，`data-hot` 寫**原始碼行號**，與 figcaption 的 `檔名:起–迄` 同一套
      （例：`train.py:99–117` 配 `data-hot="101,106"`），JS 依 figcaption 的起始行換算；
      沒有 `檔名:行號` 的 pre 才是區塊內第幾行（1 起算）
-   - 終端指令 `<pre class="shell">`、GAS 組語 `<pre class="asm">`（`.S` 檔一律用這個，
-     不然 C 上色會誤傷）
+   - Python 程式碼 `<pre class="py">`、終端指令 `<pre class="shell">`、GAS 組語 `<pre class="asm">`（`.S` 檔一律用這個，
+     不然 C 上色會誤傷）。要把「讀者要貼上執行的指令」和輸出分開標時，指令塊用
+     `<pre class="shell cmd">`（多一條左邊條與「貼上執行」標籤）
+   - 共生章的元件也可以用：hero（`.hero` `.badge` `.lead` `.chips` `.chip`）、常見錯誤格網
+     （`.pitfalls` `.pit`）、粗體語意色（`b.hl-ok|hl-bad|hl-key`）、判準清單（`ul.criteria`）、
+     兩欄表（`table.twocol`）、導讀卡（`.tldr`）。用法見 `incremental-html-textbook`
    - **機制圖一律手繪 inline SVG**：`<figure class="fig"><svg viewBox="0 0 900 H" role="img"
      aria-label="…">…</svg><figcaption>…</figcaption></figure>`。資料流、層級、時序、
      狀態轉移、量值比較都畫成 SVG——進得了 git、改得動、離線可讀、字級配色跟著全書走。
