@@ -68,7 +68,10 @@ description: Turn a COMPLETED source-code repository into a multi-chapter, self-
 5. 可用元件（皆已有樣式）：
    - 程式碼引用：`<figure class="listing"><figcaption>檔名.c:起–迄行 — 函式名()</figcaption><pre><code>…</code></pre></figure>`
    - **行級強調**：`<pre data-hot="3,5-7">` 把教學重點行加上底色與左邊條（JS 處理；
-     原始碼在 source 保持純文字，逐字 diff 不受影響——請優先用這個，不要手寫 span）
+     原始碼在 source 保持純文字，逐字 diff 不受影響——請優先用這個，不要手寫 span）。
+     在 `figure.listing` 裡，`data-hot` 寫**原始碼行號**，與 figcaption 的 `檔名:起–迄` 同一套
+     （例：`train.py:99–117` 配 `data-hot="101,106"`），JS 依 figcaption 的起始行換算；
+     沒有 `檔名:行號` 的 pre 才是區塊內第幾行（1 起算）
    - 終端指令 `<pre class="shell">`、GAS 組語 `<pre class="asm">`（`.S` 檔一律用這個，
      不然 C 上色會誤傷）
    - **機制圖一律手繪 inline SVG**：`<figure class="fig"><svg viewBox="0 0 900 H" role="img"
