@@ -1,6 +1,6 @@
 ---
 name: step-execution
-description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → 冷讀章節 → 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
+description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → 寫教學頁(artifact 風格 HTML,存成 docs/stepNN.html)→ 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
 ---
 
 # 執行一個 ROADMAP step(step-execution)
@@ -8,11 +8,10 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 目標產出:一個可合併的 PR——驗收證據貼在 PR 描述、ROADMAP 打勾、
 行為改變對照基線可逐筆歸因。
 
-> **本 skill 不產出教材頁,也不載入任何教材 skill。**
 > 驗收證據與踩坑的落腳處由 repo 慣例決定(PR 描述、`docs/baseline.md` 之類);
-> repo 沒有規定就只貼 PR 描述。要寫教材是另一件事,另外叫那個 skill。
-> **唯一的例外在第 6 步**:章由教材 skill 寫,本 skill 只在開 PR 前把它交給
-> `cold-read` 掃一遍 —— 那是驗收關卡,不是寫作。
+> repo 沒有規定就只貼 PR 描述。
+> **教學頁在第 6 步寫**:載入 `incremental-html-textbook` skill,照它的做法寫一章
+> artifact 風格的 HTML,存成 repo 裡的 `docs/stepNN.html`。不發佈到 claude.ai、不跑 `cold-read`。
 
 ## 1. 讀基準(寫任何程式碼之前)
 
@@ -83,30 +82,29 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 3. README 進度**照實寫**:哪段驗證過、哪段還沒;已知坑清單同步。
 4. memory / CLAUDE.md:進度快照、新慣例、可重用的新坑。
 
-## 6. 冷讀章節 → 開 PR
+## 6. 寫教學頁(artifact 風格,存成 stepNN.html)→ 開 PR
 
 **程式碼自審不在這一步,不要自己補一輪。** code review 由使用者在 PR 開出
 **之後**、用一個**乾淨的 session** 跑 `/code-review`。乾淨是判準不是禮貌 ——
-寫出這份 code 的那份 context 會讓它自己的缺陷隱形,跟冷讀要解的是同一個問題
+寫出這份 code 的那份 context 會讓它自己的缺陷隱形
 (自審在同一個 session 裡做,等於用製造盲點的那雙眼睛找盲點)。
 
-1. repo 慣例有本 step 的教學章(`docs/stepNN.html`)時,開 PR 之前把**那一頁**
-   交給 `cold-read` skill。**只冷讀那一頁** —— ROADMAP、README、坑單、`scripts/`
-   都不冷讀(那些不是給沒有上下文的讀者看的)。
-   章本身由教材 skill 寫,必須先寫完、驗證過,才有東西可冷讀。
-   **repo 不產出 `stepNN.html` 的話,這一整步跳過,直接開 PR。**
-   ⚠ 跳過的條件只有一個:**那一頁不存在**。不是「來不及」、不是「這章看起來沒問題」、
-   也不是「這次改得很小」—— 那些都是 fail-open,跟本 repo「判準不准有跳過選項」
-   同一條線。頁在就一定要跑。
-2. 冷讀回報**一律回核之後才動手**:**觀察可信、推論不可信**,
-   回核的方法是「跑」不是「讀」。失效模式與防呆在那支 skill 裡,這裡不重述。
-3. 渲染類的洞(空白的圖、與底同色的字)冷讀看不到 —— 兩支審閱者讀的都是原始碼。
-   需要人眼時**明講「這一項要請你在深淺兩個主題各看一眼」**,
-   不要寫成自己驗過了。
-4. 發現項分流:本 step 範圍內的當場修並重驗;行為級的排後續 step。
-5. 開 PR:驗收證據(指令輸出/數據表/截圖)貼 PR 描述;
-   PR 管道照 repo 慣例(CLAUDE.md / memory 記載,例如 token 走 API
-   而非 gh)。
+### 6.1 寫章:載入 `incremental-html-textbook`
+
+code 驗證通過、文件同步完成之後,**用 Skill 工具載入 `incremental-html-textbook`**,
+照它寫本 step 的教學章。寫章的規則(設計、暗色 1080px、真實性鐵律、章節骨架、
+接進目錄與前後章、`check_book.py`、渲染要請人眼看)**只維護在那支 skill 裡**,這裡不重述。
+
+本 skill 只補兩點銜接:
+
+- 由**寫 code 的同一個 session** 寫章,不派 subagent 代筆。
+- 檔名照 repo 慣例(例如 `docs/stepNN.html`);repo 沒有教材慣例就問使用者要不要寫、
+  放哪裡,不要自己發明。
+
+### 6.2 開 PR
+
+驗收證據(指令輸出/數據表/截圖)貼 PR 描述;PR 管道照 repo 慣例
+(CLAUDE.md / memory 記載,例如 token 走 API 而非 gh)。
 
 **PR 開出 ≠ 完工**:PR 開出後使用者會在乾淨 session 跑 `/code-review`,
 那一輪的 findings 回來**同樣要分流**(範圍內當場修並重驗、行為級排後續 step)。
@@ -121,7 +119,7 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 - [ ] 編排腳本入庫且自我終結(退出前 pgrep 無殘留)
 - [ ] ROADMAP 打勾、基線與踩坑紀錄已追加、README 照實、
       memory / CLAUDE.md 更新
-- [ ] 本 step 的教學章跑過 `cold-read`,回報**逐條回核**後才動手,發現項已分流
-      (repo 不產出 `stepNN.html` 就 N/A —— 只有「頁不存在」算 N/A)
-- [ ] 有跑冷讀的話:渲染類(深淺兩個主題)沒有人眼看過就在 PR 描述明講,不當成驗過
+- [ ] 教學章由同一個 session 載入 `incremental-html-textbook` 寫成,存成 `docs/stepNN.html`,
+      並通過那支 skill 的新章上線 checklist(導覽、目錄卡片、`check_book.py`)
+- [ ] 渲染沒有人眼看過就在 PR 描述明講,不當成驗過
 - [ ] PR 開出後使用者在乾淨 session 跑的 `/code-review`,findings 已分流
