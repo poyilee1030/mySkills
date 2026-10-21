@@ -30,8 +30,11 @@ description: Grow an HTML textbook chapter-by-chapter ALONGSIDE development — 
      不寫亮色主題與 `prefers-color-scheme` 切換。
    - **以桌面瀏覽器閱讀為準**，不要求手機寬度可讀。
    - **頁面寬度統一 1080px**：最外層容器 `max-width: 67.5rem`、置中，左右各留 `1.25rem`。
-     終端輸出、寬表格、機制圖用滿這個寬度；純段落可以另外限制在約 70ch，
-     但不要把整頁縮窄。
+     正文段落、終端輸出、寬表格、機制圖都用滿這個寬度，**段落不另外限寬**
+     （限在約 70ch 時右邊空掉三分之一，讀者回報過）。
+   - **程式碼節錄顯示原始碼行號**：第 i 行（0 起算）的行號＝出處標的起始行＋i，讀者看到的就是原始檔行號。
+     行號用 `::before { content: attr(data-n) }` 畫、加 `user-select: none`，複製程式碼時不會帶到行號；
+     用小段 JS 在 `DOMContentLoaded` 時加（排在語法上色與行級強調之後）。
    - 外部資源只用 Google Fonts（要有 fallback 字型）；其餘 CSS / JS 全部 inline，離線也能讀。
    - 因為不經過平台包裝，每頁都寫成**完整的 HTML 文件**：`<!DOCTYPE html>`、
      `<html lang="zh-Hant">`、`<head>`（charset、viewport、`<title>`）、`<body>`。

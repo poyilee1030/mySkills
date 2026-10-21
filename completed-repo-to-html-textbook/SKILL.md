@@ -48,7 +48,8 @@ description: Turn a COMPLETED source-code repository into a multi-chapter HTML t
      不寫亮色主題與 `prefers-color-scheme` 切換。
    - **以桌面瀏覽器閱讀為準**，不要求手機寬度可讀。
    - **頁面寬度統一 1080px**：最外層容器 `max-width: 67.5rem`、置中，左右各留 `1.25rem`。
-     終端輸出、寬表格、機制圖用滿這個寬度；純段落可以另外限制在約 70ch。
+     正文段落、終端輸出、寬表格、機制圖都用滿這個寬度，**段落不另外限寬**
+     （限在約 70ch／46rem 時右邊空掉三分之一，讀者回報過）。
    - 外部資源只用 Google Fonts（要有 fallback 字型）；其餘 CSS / JS 全部 inline，離線也能讀。
    - 因為不經過平台包裝，每頁都寫成**完整的 HTML 文件**：`<!DOCTYPE html>`、`<html lang="zh-Hant">`、
      `<head>`（charset、viewport、`<title>`）、`<body>`。
@@ -65,6 +66,10 @@ description: Turn a COMPLETED source-code repository into a multi-chapter HTML t
 5. 樣板要提供的元件（名稱由你定，全書一致即可）：
    - **程式碼引用**：外框標 `檔名:起–迄行 — 函式名()`，內文逐字取自 repo；
      教學重點行要有行級強調（底色＋左邊條）。
+   - **程式碼引用顯示原始碼行號**：第 i 行（0 起算）的行號＝外框標的起始行＋i，和行級強調用同一個規則，
+     讀者看到的行號就是原始檔的行號。行號用 `::before { content: attr(data-n) }` 畫、加
+     `user-select: none`，複製程式碼時不會帶到行號；行號欄寬依最大行號的位數（`ch`）定。
+     用小段 JS 在 `DOMContentLoaded` 時加（排在上色與行級強調之後，強調行的 span 要包住行號）。
    - **指令與輸出分開標**：「讀者要貼上執行的指令」和「輸出」用兩種不同的樣式，
      章裡要讀者跑的指令才數得出來。
    - **標注版終端輸出**：輸出行尾放圓形編號，下方逐點解讀「這行證明了什麼」；輸出必須是真跑出來的。
