@@ -111,6 +111,11 @@ code 驗證通過、文件同步完成之後,**用 Skill 工具載入 `increment
 等 review / 合併;review 修正後,基線紀錄、坑單、程式註解與實測結果不留矛盾;
 原標注「留待之後修」的項目若提前修掉,原記錄標注結案。
 
+**合併之後還有一步**:把本章釘在合併 commit(節錄、測試數、實跑輸出),
+照 `incremental-html-textbook` 的「章停在當時」,用一個只改 docs 的 commit 做
+(repo 允許的話直接進 main)。不做的話,下一個 step 一改 code,這章就悄悄變成新版。
+反過來,本 step 改到前面章節錄的檔案時,**不回頭改舊章**——它們已經釘在各自的版本。
+
 ## 完工檢查
 
 - [ ] **測試先於實作**:每條都真的紅過一次,不是照著實作抄的
@@ -123,3 +128,4 @@ code 驗證通過、文件同步完成之後,**用 Skill 工具載入 `increment
       並通過那支 skill 的新章上線 checklist(導覽、目錄卡片、`check_book.py`)
 - [ ] 渲染沒有人眼看過就在 PR 描述明講,不當成驗過
 - [ ] PR 開出後使用者在乾淨 session 跑的 `/code-review`,findings 已分流
+- [ ] 合併後,本章已釘在合併 commit(只改 docs 的 commit)
