@@ -28,9 +28,8 @@ description: Turn a COMPLETED source-code repository into a multi-chapter HTML t
   圖內的 class 名稱（`.s-lbl` `.s-sm` `.s-mono` `.s-box` `.s-key`）**照舊沿用**，樣式由本書頁面自己定義
   （每個文字 class 都要寫 `fill`）。畫法與防呆（`viewBox`、`role`、圖內不放 HTML-only 標籤）照舊適用
 - `scripts/check_links.py` — 內部連結、prev/next 導覽鏈、單檔自足的驗收
-- `assets/style.css`、`assets/enhance.js`、`scripts/inline_assets.py` — 舊版共用樣式與內嵌腳本，
-  **本 skill 與 `incremental-html-textbook` 都不再使用**；保留給用舊做法寫成的書
-  （它們改了共用樣式後要重新內嵌時用）
+- `assets/style.css`、`assets/enhance.js`、`scripts/inline_assets.py` — 只給以這份共用樣式內嵌寫成的書
+  （改了共用樣式後重新內嵌）；新書照 Phase 1 每頁自帶樣式，不用它們。
 
 ## Phase 0　探勘與大綱（先做，等使用者核可才動工）
 

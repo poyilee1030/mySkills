@@ -8,6 +8,8 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 目標產出:一個可合併的 PR——驗收證據貼在 PR 描述、ROADMAP 打勾、
 行為改變對照基線可逐筆歸因。
 
+與專案 CLAUDE.md 衝突時以 CLAUDE.md 為準。
+
 > 驗收證據與踩坑的落腳處由 repo 慣例決定(PR 描述、`docs/baseline.md` 之類);
 > repo 沒有規定就只貼 PR 描述。
 > **教學頁在第 6 步寫**:載入 `incremental-html-textbook` skill,照它的做法寫一章
@@ -59,7 +61,6 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 ## 4. 驗證(對照基線,不是只看新行為)
 
 1. 跑第 3 步先寫好的那批單元測試 —— 現在應該全綠。
-   (紅過才算數:沒看過它紅的測試,不知道它守不守得住。)
 2. E2E 用**上一步入庫的編排腳本**重跑(只加不換),兩件事分開驗:
    - **行為改變恰如預期**:差異要能逐筆歸因到本 step 的改動
      (例:輸出 500→497,少的 3 筆正是基線記錄的那 3 筆假原點);
