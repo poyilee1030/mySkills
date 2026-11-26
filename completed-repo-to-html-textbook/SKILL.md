@@ -25,8 +25,8 @@ description: Turn a COMPLETED source-code repository into a multi-chapter HTML t
 
 本 skill 目錄附帶的資產：
 - `assets/svg-figures.md` — 手繪 inline SVG 圖的畫法與驗收（圖表的唯一來源）。
-  圖內的 class 名稱（`.s-lbl` `.s-sm` `.s-mono` `.s-box` `.s-key`）**照舊沿用**，樣式由本書頁面自己定義
-  （每個文字 class 都要寫 `fill`）。畫法與防呆（`viewBox`、`role`、圖內不放 HTML-only 標籤）照舊適用
+  圖內的 class 名稱（`.s-lbl` `.s-sm` `.s-mono` `.s-box` `.s-key`）用那份文件的，樣式由本書頁面自己定義
+  （每個文字 class 都要寫 `fill`）。畫法與防呆（`viewBox`、`role`、圖內不放 HTML-only 標籤）照那份文件
 - `scripts/check_links.py` — 內部連結、prev/next 導覽鏈、單檔自足的驗收
 - `assets/style.css`、`assets/enhance.js`、`scripts/inline_assets.py` — 只給以這份共用樣式內嵌寫成的書
   （改了共用樣式後重新內嵌）；新書照 Phase 1 每頁自帶樣式，不用它們。
@@ -283,7 +283,7 @@ description: Turn a COMPLETED source-code repository into a multi-chapter HTML t
    - 除非使用者明講「一路寫到底不用再問」，否則**不得自行連寫兩章**。
 
 **內容規範**（每章都適用，這是品質關鍵）：
-- **所有程式碼引用逐字取自 repo**，figcaption 標注 `檔名:行號`；禁止虛構程式碼。
+- **所有程式碼引用逐字取自 repo 釘住的 commit**，外框標法見 Phase 1 第 5 點（`檔名@<commit>:起–迄`）；禁止虛構程式碼。
 - code 內 `< > &` 一律 escape（C 程式的 `->` 與 `#include` 是重災區，漏掉整頁會壞）。
 - 「貼一段、講一段」，解釋 why 而非複述 code；每章正文 3,000+ 中文字。
 - 專有名詞保留英文原文；行文用台灣慣用技術用語（記憶體／巨集／程式）。
