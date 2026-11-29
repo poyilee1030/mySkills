@@ -132,7 +132,8 @@ for name in chapters:
     #   也算成一張圖（「見圖 12.4」），於是「4 張 svg 但有 5 個圖號」——
     #   誤判的是判準，不是頁面。交叉引用是正常寫法，不該被禁。
     captions = re.findall(r'<figcaption>(.*?)</figcaption>', html, re.S)
-    nums = [int(m) for cap in captions for m in re.findall(r'圖 \d+\.(\d)', cap)]
+    # ⚠ 小數點後面要抓 \d+：只抓一位數時「圖 1.10」被讀成「圖 1.1」，一頁超過 9 張圖就誤判。
+    nums = [int(m) for cap in captions for m in re.findall(r'圖 \d+\.(\d+)', cap)]
     if nums != list(range(1, len(nums) + 1)):
         failed = True
         print(f'{name}: 圖號與出現順序對不上 {nums}')
