@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Step NN 動畫：概念名稱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Noto+Sans+TC:wght@500;700&amp;display=swap">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; background: #0b1414; color: #dce6e2; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; }
+  svg { width: 720px; height: 900px; display: block; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: none; }
+  .tc { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .disp { font-family: "Chakra Petch", "Noto Sans TC", sans-serif; }
+  /* 播放控制列：錄影（?capture）時不顯示 */
+  .bar { width: 720px; box-sizing: border-box; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem;
+         background: #10201e; border-top: 1px solid #24403b; font-size: 0.9rem; }
+  .bar button, .bar select { background: #182927; color: #dce6e2; border: 1px solid #2f4a46; border-radius: 4px;
+         padding: 0.25rem 0.6rem; font: inherit; cursor: pointer; }
+  .bar button:hover { border-color: #d99358; }
+  .bar input[type=range] { flex: 1; accent-color: #d99358; }
+  .bar .time { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; min-width: 8.5rem; text-align: right; color: #92a6a1; }
+  .note { width: 720px; box-sizing: border-box; padding: 0.6rem 0.9rem 1.2rem; font-size: 0.88rem; color: #92a6a1; line-height: 1.7; }
+  .note a { color: #8cc6ee; }
+  body.capture .bar, body.capture .note { display: none; }
+</style>
+</head>
+<body>
+<!-- TODO：aria-label 用一兩句話講完整支動畫的論點（沒有 JS 的讀者與螢幕閱讀器看這個） -->
+<svg id="v" viewBox="0 0 720 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="動畫：計數器一直往上數，陣列的格子是計數器 & 7。"></svg>
+<div class="bar">
+  <button id="play" title="空白鍵">▶ 播放</button>
+  <button id="prev" title="← 上一步">⏮</button>
+  <button id="next" title="→ 下一步">⏭</button>
+  <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="時間軸">
+  <span class="time" id="time">0.0 / 0.0 s</span>
+  <select id="speed" aria-label="速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</div>
+<!-- TODO：連回講這個概念的那一章那一節；寫明哪些是示意、哪些程式不在 repo、哪些沒在硬體上重現 -->
+<p class="note">Step NN（<a href="../stepNN.html#s-xxx">章名</a>，N.M）的 <code>path/to/file.c</code>。示意動畫。空白鍵播放／暫停，← → 一步一步看。</p>
+<script>
+/* 概念動畫的骨架（concept-animation skill）。改的地方只有三塊：
+ *   1. CODE：要逐行高亮的程式碼（repo 的節錄要逐字，只能壓縮空白行與大括號）
+ *   2. 模擬：用小函式一步一步改狀態、呼叫 beat()，每一拍＝一個畫面＋一行字幕＋高亮的行
+ *   3. stage()：畫中間的舞台（這個範例是 8 格的環）
+ * renderAt(t) 是純函式；播放器與錄影腳本（render_anim.mjs）都只呼叫它。 */
+const C = {
+  bg0: "#0a1615", bg1: "#10241f", hair: "#24403b", fg: "#e7efe9", muted: "#8fa7a0",
+  copper: "#e3a35f", cyan: "#62c6d9", ok: "#7dd696", bad: "#f07f75", slot: "#3a2b17", slotEdge: "#d99358",
+  code: "#07110f", kw: "#c792ea", num: "#e3a35f", cm: "#5f7a73",
+};
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* ---- 1. 程式碼（最多約 13 行、每行約 50 字元，放得進下方的面板） ---- */
+const CODE = [
+  "uint32_t i = 0;              // never wraps by hand",
+  "void put(uint8_t b) {",
+  "    buf[i & (SIZE - 1)] = b;",
+  "    i = i + 1u;",
+  "}",
+];
+
+/* ---- 2. 模擬產生每一拍：狀態一律由模擬算出來，不要手寫每一格 ---- */
+const N = 8, beats = [];
+let S = { buf: Array(N).fill(""), i: 0, hl: [], cap: "", end: false, hex: false };
+function beat(dur, patch) {
+  S = Object.assign({}, S, patch, { buf: (patch.buf || S.buf).slice() });
+  beats.push(Object.assign({ dur }, S));
+}
+function put(ch, dur, cap) {
+  const buf = S.buf.slice(); buf[S.i & (N - 1)] = ch;
+  beat(dur, { buf, i: S.i + 1, hl: [2, 3], cap: cap || `put '${ch}'：格子是 i & 7 = ${S.i & 7}` });
+}
+beat(2.4, { cap: "計數器一直往上數，從不取餘數", hl: [0] });
+for (const ch of "ABCDEFGH") put(ch, 0.7);
+put("I", 2.4, "i = 8：8 & 7 = 0，回到第一格");
+beat(3.0, { i: 0xFFFFFFFF, hex: true, hl: [3], cap: "數到 0xFFFFFFFF，下一次 + 1 自己繞回 0" });
+beat(3.0, { end: true, hl: [], cap: "不用 if、不用 %：SIZE 是 2 的冪次就好" });
+
+const DURATION = beats.reduce((a, b) => a + b.dur, 0);
+const starts = []; { let t = 0; for (const b of beats) { starts.push(t); t += b.dur; } }
+
+/* ---- 版面：每一區的座標固定，元素不跨區（踩過的坑見 SKILL.md 的「版面防撞」） ---- */
+const CX = 360, CY = 300, R = 118;          // 舞台：y 140–480
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const ang = i => (-90 + i * 360 / N) * Math.PI / 180;
+
+/* ---- 3. 舞台 ---- */
+function stage(o, b, prev, p) {
+  o.push(`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${C.hair}" stroke-width="2"/>`);
+  for (let k = 0; k < N; k++) {
+    const x = CX + R * Math.cos(ang(k)), y = CY + R * Math.sin(ang(k)), ch = b.buf[k];
+    const s = ch && prev.buf[k] !== ch ? 0.6 + 0.4 * p : 1;     // 新放進去的那一格長出來
+    o.push(`<g transform="translate(${x},${y}) scale(${s})"><circle r="25" fill="${ch ? C.slot : "#0d1d1a"}" stroke="${ch ? C.slotEdge : C.hair}" stroke-width="${ch ? 2.5 : 1.5}" ${ch ? "" : 'stroke-dasharray="4 3"'}/>` +
+      (ch ? `<text y="6" fill="${C.fg}" font-size="20" text-anchor="middle" class="mono" font-weight="700">${ch}</text>` : "") +
+      `<text y="18" fill="${C.muted}" font-size="8.5" text-anchor="middle" class="mono">[${k}]</text></g>`);
+  }
+  if (b.end) {
+    o.push(`<text x="${CX}" y="${CY + 8}" fill="${C.ok}" font-size="22" text-anchor="middle" class="tc" font-weight="700">i & (SIZE − 1)</text>`);
+  } else {
+    o.push(`<text x="${CX}" y="${CY - 18}" fill="${C.muted}" font-size="11" text-anchor="middle" class="mono" letter-spacing="2">i & 7</text>`);
+    o.push(`<text x="${CX}" y="${CY + 22}" fill="${C.fg}" font-size="40" text-anchor="middle" class="mono" font-weight="700">${(b.i >>> 0) & 7}</text>`);
+  }
+}
+
+function hlCode(line) {                       // 粗略的語法上色：關鍵字、數字、註解
+  let html = esc(line), cm = "";
+  const k = html.indexOf("//"); if (k >= 0) { cm = html.slice(k); html = html.slice(0, k); }
+  html = html.replace(/\b(void|bool|uint8_t|uint32_t|if|return|true|false)\b/g, `<tspan fill="${C.kw}">$1</tspan>`)
+             .replace(/\b(\d+u?)\b/g, `<tspan fill="${C.num}">$1</tspan>`);
+  return html + (cm ? `<tspan fill="${C.cm}">${cm}</tspan>` : "");
+}
+
+function renderAt(t) {
+  t = Math.max(0, Math.min(DURATION - 1e-6, t));
+  let k = 0; while (k + 1 < beats.length && starts[k + 1] <= t) k++;
+  const b = beats[k], prev = beats[Math.max(0, k - 1)], p = ease((t - starts[k]) / 0.45);   // 每拍開頭 0.45 s 轉場
+  const o = [];
+  o.push(`<defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${C.bg1}"/><stop offset="1" stop-color="${C.bg0}"/></radialGradient></defs>`);
+  o.push(`<rect width="720" height="900" fill="url(#g)"/>`);
+  // 標題區 y 30–125（TODO：kicker、標題、右上角的一句問題）
+  o.push(`<text x="40" y="58" fill="${C.copper}" font-size="14" letter-spacing="3" class="mono" font-weight="600">EMBEDDED C · STEP NN</text>`);
+  o.push(`<text x="38" y="112" fill="${C.fg}" font-size="52" class="disp" font-weight="700">FREE-RUNNING INDEX</text>`);
+  // 舞台 y 140–480
+  stage(o, b, prev, p);
+  // 字幕 y 490–530：一拍一句，太長就拆兩拍
+  const capW = Math.min(660, 40 + b.cap.length * 17);
+  o.push(`<rect x="${360 - capW / 2}" y="490" width="${capW}" height="40" rx="20" fill="#06100e" stroke="${C.hair}"/>`);
+  o.push(`<text x="360" y="516" fill="${C.fg}" font-size="17" text-anchor="middle" class="tc" font-weight="700" opacity="${0.35 + 0.65 * p}">${esc(b.cap)}</text>`);
+  // 程式碼 y 546–846：左邊程式、右邊狀態變數
+  o.push(`<rect x="28" y="546" width="664" height="300" rx="10" fill="${C.code}" stroke="${C.hair}"/>`);
+  o.push(`<line x1="486" y1="562" x2="486" y2="830" stroke="${C.hair}"/>`);
+  CODE.forEach((line, i) => {
+    const y = 574 + i * 20.5, on = b.hl.includes(i);
+    if (on) o.push(`<rect x="29" y="${y - 14}" width="456" height="19" fill="${C.copper}" fill-opacity="${0.16 * p}"/><rect x="29" y="${y - 14}" width="3" height="19" fill="${C.copper}" opacity="${p}"/>`);
+    o.push(`<text x="44" y="${y}" fill="#4f6964" font-size="11" class="mono">${i + 1}</text>`);
+    o.push(`<text x="66" y="${y}" fill="${C.fg}" font-size="12" class="mono" xml:space="preserve">${hlCode(line)}</text>`);
+  });
+  const vars = [["I", b.hex ? "0x" + (b.i >>> 0).toString(16).toUpperCase() : String(b.i), C.copper], ["I & 7", String((b.i >>> 0) & 7), C.cyan]];
+  vars.forEach(([name, v, col], i) => {
+    const y = 588 + i * 64;
+    o.push(`<text x="506" y="${y}" fill="${C.muted}" font-size="11" class="mono" letter-spacing="2">${name}</text>`);
+    o.push(`<text x="506" y="${y + 32}" fill="${col}" font-size="${v.length > 8 ? 20 : 28}" class="mono" font-weight="700">${esc(v)}</text>`);
+  });
+  // 頁尾 y 874（TODO：repo 名稱、檔案）
+  o.push(`<text x="40" y="874" fill="${C.muted}" font-size="11.5" class="mono" letter-spacing="2">REPO · path/to/file.c</text>`);
+  document.getElementById("v").innerHTML = o.join("");
+}
+
+window.DURATION = DURATION;
+window.renderAt = renderAt;
+
+/* ---- 播放器（不用改）：打開時顯示最後一格，按播放才從頭動。
+ * requestAnimationFrame 的時間戳可能比 performance.now() 早，時間差夾在 0 以上，否則按播放不會動。 */
+const $ = id => document.getElementById(id);
+let cur = DURATION - 1e-3, playing = false, last = 0;
+function show(t) {
+  cur = Math.max(0, Math.min(DURATION - 1e-3, t));
+  renderAt(cur);
+  $("seek").value = cur;
+  $("time").textContent = `${cur.toFixed(1)} / ${DURATION.toFixed(1)} s`;
+}
+function setPlaying(on) {
+  playing = on;
+  $("play").textContent = on ? "⏸ 暫停" : "▶ 播放";
+  if (on) { last = performance.now(); requestAnimationFrame(tick); }
+}
+function tick(now) {
+  if (!playing) return;
+  show(cur + Math.max(0, now - last) / 1000 * Number($("speed").value));
+  last = now;
+  if (cur >= DURATION - 2e-3) { setPlaying(false); return; }
+  requestAnimationFrame(tick);
+}
+function beatAt(t) { let k = 0; while (k + 1 < starts.length && starts[k + 1] <= t + 1e-6) k++; return k; }
+function jump(dir) {
+  setPlaying(false);
+  const k = beatAt(cur), n = Math.max(0, Math.min(beats.length - 1, k + dir));
+  show(starts[n] + Math.min(0.6, beats[n].dur - 0.05));     // 停在那一拍轉場做完的地方
+}
+if (/capture/.test(location.search)) {
+  document.body.classList.add("capture");
+  renderAt(0);
+} else {
+  $("seek").max = DURATION;
+  $("play").onclick = () => { if (!playing && cur >= DURATION - 2e-3) show(0); setPlaying(!playing); };
+  $("prev").onclick = () => jump(-1);
+  $("next").onclick = () => jump(1);
+  $("seek").oninput = e => { setPlaying(false); show(Number(e.target.value)); };
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT") return;
+    if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+    else if (e.key === "ArrowLeft") jump(-1);
+    else if (e.key === "ArrowRight") jump(1);
+  });
+  document.fonts.ready.then(() => show(cur));
+  show(cur);
+}
+</script>
+</body>
+</html>
