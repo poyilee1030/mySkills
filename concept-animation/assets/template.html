@@ -53,7 +53,8 @@ const C = {
 };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/* ---- 1. 程式碼（最多約 13 行、每行約 50 字元，放得進下方的面板） ---- */
+/* ---- 1. 程式碼（最多約 14 行、每行約 50 字元，放得進下方的面板）。repo 的節錄只能動空白，
+ *      寫完跑 scripts/check_excerpt.py；不在 repo 的示範碼要在頁底說明寫明 ---- */
 const CODE = [
   "uint32_t i = 0;              // never wraps by hand",
   "void put(uint8_t b) {",
@@ -125,6 +126,8 @@ function renderAt(t) {
   o.push(`<text x="38" y="112" fill="${C.fg}" font-size="52" class="disp" font-weight="700">FREE-RUNNING INDEX</text>`);
   // 舞台 y 140–480
   stage(o, b, prev, p);
+  // 示意與實測標在畫面上（SKILL.md 第 2 節）：這個範例的數字都是示意
+  o.push(`<text x="690" y="152" fill="${C.muted}" font-size="11" text-anchor="end" class="tc">數值：示意</text>`);
   // 字幕 y 490–530：一拍一句，太長就拆兩拍
   const capW = Math.min(660, 40 + b.cap.length * 17);
   o.push(`<rect x="${360 - capW / 2}" y="490" width="${capW}" height="40" rx="20" fill="#06100e" stroke="${C.hair}"/>`);
@@ -133,8 +136,8 @@ function renderAt(t) {
   o.push(`<rect x="28" y="546" width="664" height="300" rx="10" fill="${C.code}" stroke="${C.hair}"/>`);
   o.push(`<line x1="486" y1="562" x2="486" y2="830" stroke="${C.hair}"/>`);
   CODE.forEach((line, i) => {
-    const y = 574 + i * 20.5, on = b.hl.includes(i);
-    if (on) o.push(`<rect x="29" y="${y - 14}" width="456" height="19" fill="${C.copper}" fill-opacity="${0.16 * p}"/><rect x="29" y="${y - 14}" width="3" height="19" fill="${C.copper}" opacity="${p}"/>`);
+    const y = 572 + i * 19.5, on = b.hl.includes(i);      // 14 行放得進面板
+    if (on) o.push(`<rect x="29" y="${y - 14}" width="456" height="18.5" fill="${C.copper}" fill-opacity="${0.16 * p}"/><rect x="29" y="${y - 14}" width="3" height="18.5" fill="${C.copper}" opacity="${p}"/>`);
     o.push(`<text x="44" y="${y}" fill="#4f6964" font-size="11" class="mono">${i + 1}</text>`);
     o.push(`<text x="66" y="${y}" fill="${C.fg}" font-size="12" class="mono" xml:space="preserve">${hlCode(line)}</text>`);
   });
