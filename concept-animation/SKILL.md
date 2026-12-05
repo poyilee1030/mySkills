@@ -1,6 +1,6 @@
 ---
 name: concept-animation
-description: 把 repo 裡一個 step 講的單一概念（資料結構、競態、暫存器時序、匯流排波形…）做成教材用的概念動畫：4:5 直式、暗色、一張主圖＋字幕＋逐行高亮的程式碼＋狀態欄，存成一個自帶播放器（播放／暫停、逐拍、時間軸、速度）的單檔 HTML，命名 docs/anim/stepNN-概念.html；需要時再用 headless Chrome 逐格截圖、ffmpeg 接成 MP4。當使用者說「把 X 做成動畫／影片講解」「這個概念能不能做成動畫」「照剛才那支動畫的做法再做一支」時使用。教學章裡內嵌的小動畫（SVG＋共用播放器）照 incremental-html-textbook 的「會動的 SVG」做，不是這支。
+description: 把 repo 裡一個 step 講的單一概念（資料結構、競態、暫存器時序、匯流排波形…）做成教材用的概念動畫：4:5 直式、暗色、一張主圖＋字幕＋逐行高亮的程式碼＋狀態欄，存成一個自帶播放器（播放／暫停、逐拍、時間軸、速度）的單檔 HTML，命名 docs/anim/stepNN-概念.html；需要時再用 headless Chrome 逐格截圖、ffmpeg 接成 MP4。輸入是一張候選卡（concept-animation-scout 寫在 docs/anim/candidates.md）或使用者的一句具體描述。當使用者說「把 X 做成動畫／影片講解」「做 candidates.md 裡的 stepNN-概念」「照剛才那支動畫的做法再做一支」時使用。只給了 step、還沒選概念（「Step 18 有什麼能做成動畫」），先用 concept-animation-scout。教學章裡內嵌的小動畫（SVG＋共用播放器）照 incremental-html-textbook 的「會動的 SVG」做，不是這支。
 ---
 
 # 概念動畫（concept-animation）
@@ -8,11 +8,13 @@ description: 把 repo 裡一個 step 講的單一概念（資料結構、競態�
 一支動畫只講**一個概念**，是教材的一部分，不是宣傳片：它要對得上 repo 裡某一個 step 的程式，數字要能追溯，
 示意的地方要標明。產出是單檔 HTML（約 20 KB，進 repo），影片只是附帶的輸出（大，不進 repo）。
 
+選題是另一支 skill 的事：`concept-animation-scout` 分析 step、把候選寫成卡。這支從一張卡開始。
+
 ## 1. 先決定三件事，再動手
 
 | 問題 | 預設 | 為什麼 |
 |---|---|---|
-| 講哪個概念、屬於哪個 step | 使用者指定；沒指定就列 3–5 個候選，照「有沒有一步一步變的狀態 × repo 有沒有獨家素材（實測數字、故意寫錯的對照） × 面試價值」排序，推薦一個 | 適合動畫的是**有狀態、會逐步變化、而且有一段短程式碼對得上**的概念；靜態圖講得清楚的不要做成動畫 |
+| 講哪個概念、屬於哪個 step | **候選卡**（格式：[`../concept-animation-scout/references/card.md`](../concept-animation-scout/references/card.md)）。使用者指名 `docs/anim/candidates.md` 裡的一張就讀那張；只給一句描述，先照卡的欄位自己補齊（程式的錨點、會變的狀態、出錯的對照與出處、實測數字、已有的圖、故事），寫給使用者確認再動工；只給 step、沒有概念，改用 `concept-animation-scout` | 卡上的「已有的圖」說不出動畫多教了什麼，就不要做；「實測數字」寫「無」的，動畫裡只能示意 |
 | 檔名與位置 | `docs/anim/stepNN-概念.html`（`step11-ringbuf.html`），NN 補零兩位數 | 一看就知道是哪個 step 講的；放子目錄，教材檢查（只掃 `docs/*.html`）不會把它當成一章 |
 | 語言 | 字幕與說明用使用者的語言（這個使用者是正體中文）；程式碼、暫存器名、狀態欄標籤維持英文 | 程式碼本來就是英文 |
 
@@ -74,6 +76,7 @@ description: 把 repo 裡一個 step 講的單一概念（資料結構、競態�
 
 ## 交出去之前
 
+- [ ] `docs/anim/candidates.md` 裡那張卡的「狀態」改成「已做：`docs/anim/stepNN-概念.html`（commit）」；沒有那張卡（從描述開始的）就把補齊的卡加進那個 step 的節
 - [ ] 檔名是 `stepNN-概念.html`，說明文字連回那一章那一節，標明示意、示範碼、沒重現的部分
 - [ ] repo 的程式節錄和原始檔逐字一致（只壓縮空白）
 - [ ] 每一幕的代表格看過，沒有重疊、溢出、被蓋住的字
