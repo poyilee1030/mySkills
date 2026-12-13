@@ -1,6 +1,6 @@
 ---
 name: step-execution
-description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → 寫教學頁(artifact 風格 HTML,存成 docs/stepNN.html)→ 開 PR。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
+description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 開分支 → 先寫測試 → 實作 → 對照基線驗證 → 文件同步 → 寫教學頁(artifact 風格 HTML,存成 docs/stepNN.html)→ 開 PR → `/code-review medium` 自審、修正 → 合併。當使用者說「做 Step N」「照 ROADMAP 開 step-N」「繼續下一個 step」時使用。與 project-bootstrap 銜接:bootstrap 產出 ROADMAP 與 step-1,本 skill 負責之後每一個 step。
 ---
 
 # 執行一個 ROADMAP step(step-execution)
@@ -83,12 +83,11 @@ description: 執行 ROADMAP 上的一個 step(step = branch = PR):讀基準 → 
 3. README 進度**照實寫**:哪段驗證過、哪段還沒;已知坑清單同步。
 4. memory / CLAUDE.md:進度快照、新慣例、可重用的新坑。
 
-## 6. 寫教學頁(artifact 風格,存成 stepNN.html)→ 開 PR
+## 6. 寫教學頁(artifact 風格,存成 stepNN.html)→ 開 PR → 自審 → 合併
 
-**程式碼自審不在這一步,不要自己補一輪。** code review 由使用者在 PR 開出
-**之後**、用一個**乾淨的 session** 跑 `/code-review`。乾淨是判準不是禮貌 ——
-寫出這份 code 的那份 context 會讓它自己的缺陷隱形
-(自審在同一個 session 裡做,等於用製造盲點的那雙眼睛找盲點)。
+**寫章、開 PR 之前不審 code。** code review 在 PR 開出**之後**由同一個 session
+跑一次 `/code-review medium`(見 6.3)。自審的盲點是寫 code 的那份 context
+看不見自己的缺陷,所以每條 finding 都要回頭讀 code 判斷,不能因為「我寫的時候想過」就駁回。
 
 ### 6.1 寫章:載入 `incremental-html-textbook`
 
@@ -107,10 +106,20 @@ code 驗證通過、文件同步完成之後,**用 Skill 工具載入 `increment
 驗收證據(指令輸出/數據表/截圖)貼 PR 描述;PR 管道照 repo 慣例
 (CLAUDE.md / memory 記載,例如 token 走 API 而非 gh)。
 
-**PR 開出 ≠ 完工**:PR 開出後使用者會在乾淨 session 跑 `/code-review`,
-那一輪的 findings 回來**同樣要分流**(範圍內當場修並重驗、行為級排後續 step)。
-等 review / 合併;review 修正後,基線紀錄、坑單、程式註解與實測結果不留矛盾;
-原標注「留待之後修」的項目若提前修掉,原記錄標注結案。
+**PR 開出 ≠ 完工**:接著做 6.3 的自審與合併。
+
+### 6.3 自審 → 修正 → 合併
+
+1. 用 Skill 工具跑 `/code-review medium`(審 PR branch 對 main 的 diff)。
+2. 每條 finding 回頭讀 code 判斷合不合理(能寫測試或實驗證明就證明):
+   - 合理、在本 step 範圍內:當場修(先補會紅的測試)、重驗、重新對齊章的節錄,push 到 PR branch;
+   - 不合理:寫明理由(哪一行、為什麼不會發生);
+   - 行為級或範圍外:排進後續 step(ROADMAP / phase 檔記下)。
+3. PR 描述追加「自審結果」:每條 finding 一行(採納 / 不採納 / 排到 Step N + 一句理由)。
+4. 修正後基線紀錄、坑單、程式註解與實測結果不留矛盾;原標注「留待之後修」的項目若提前修掉,
+   原記錄標注結案。
+5. 合併 PR(PR 管道照 repo 慣例,merge commit),不用再問使用者。例外:修正要人在硬體旁才能重驗時,
+   先問使用者再合併。
 
 **合併之後還有一步**:把本章釘在合併 commit(節錄、測試數、實跑輸出),
 照 `incremental-html-textbook` 的「章停在當時」,用一個只改 docs 的 commit 做
@@ -128,5 +137,6 @@ code 驗證通過、文件同步完成之後,**用 Skill 工具載入 `increment
 - [ ] 教學章由同一個 session 載入 `incremental-html-textbook` 寫成,存成 `docs/stepNN.html`,
       並通過那支 skill 的新章上線 checklist(導覽、目錄卡片、`check_book.py`)
 - [ ] 渲染沒有人眼看過就在 PR 描述明講,不當成驗過
-- [ ] PR 開出後使用者在乾淨 session 跑的 `/code-review`,findings 已分流
+- [ ] PR 開出後同一個 session 跑過 `/code-review medium`,findings 已分流、合理的已修並重驗,
+      「自審結果」在 PR 描述,PR 已合併
 - [ ] 合併後,本章已釘在合併 commit(只改 docs 的 commit)
