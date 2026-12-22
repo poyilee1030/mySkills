@@ -35,6 +35,19 @@ mkdir -p <W> && cp -r <S>/assets/engine <W>/ && cp <S>/assets/gitignore <W>/.git
 bash <W>/engine/setup.sh      # 建 venv、檢查 ffmpeg / Chrome / node / 字型,最後印出 PY=…
 ```
 
+兩個系統用同一套指令,`setup.sh` 會自己分辨系統,缺什麼就列出來。要先裝好的:
+
+| | Linux(Debian/Ubuntu) | Windows(Git Bash,不需要 WSL) |
+|---|---|---|
+| Python | `apt install python3-venv` | 3.13:`winget install Python.Python.3.13`(用 `py -3.13` 建 venv) |
+| ffmpeg、node | `apt install ffmpeg nodejs` | `winget install Gyan.FFmpeg OpenJS.NodeJS.LTS` |
+| 瀏覽器 | Google Chrome;沒有就 `$PY -m playwright install chromium` | 同左 |
+| 中文字型 | Noto Sans CJK TC:`apt install fonts-noto-cjk` | Noto Sans TC(較新的 Windows 11 內建) |
+| 等寬字型 | Noto Sans Mono:`apt install fonts-noto-mono` | Cascadia Mono(Windows 11 內建) |
+| 每個 shell 先執行 | 不用 | `export PYTHONUTF8=1`,否則中文檔會用系統編碼讀寫而出錯 |
+
+Python 套件(edge-tts、faster-whisper、pypinyin、playwright、numpy)兩邊都由 `setup.sh` 裝進 `venv/`,不用自己裝。
+
 第一次在新機器上用,先跑範例確認整條路是通的(約 1 分鐘):把 `<S>/assets/example` 複製成 `<W>/example`,照第 5、6 節的指令跑一遍,跑完刪掉。
 
 第一次放進某個 repo 時,看它有沒有會掃全部檔案的檢查(檔頭格式、lint、授權),照它的慣例把 `step_videos/` 列為例外。

@@ -5,18 +5,14 @@
 import base64, glob, hashlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
-from common import chapter, heavy, ENG
+from common import chapter, heavy, launch, uri, ENG
 HERE,NARR=chapter(sys.argv[1]); os.environ['CH']=sys.argv[1]; FPS=30; WORKERS=max(2,min(11,(os.cpu_count() or 4)//2+1)); CHUNK=240
 D=json.load(open(f"{HERE}/build/timeline.json")); TL=D["scenes"]; BY={s["name"]:s for s in TL}
-def launch(p):
-    a=["--force-color-profile=srgb"]
-    try: return p.chromium.launch(channel="chrome",args=a)
-    except Exception: return p.chromium.launch(args=a)  # 沒有 Chrome 時用 playwright install chromium 裝的
 class Page:
     def __enter__(s):
         s.p=sync_playwright().start(); s.b=launch(s.p); s.errs=[]
         s.pg=s.b.new_page(viewport=dict(width=1920,height=1080)); s.pg.on("pageerror",lambda e:s.errs.append(str(e)))
-        s.pg.goto(f"file://{ENG}/film.html?dir={os.path.basename(HERE)}"); s.pg.evaluate("document.fonts.ready.then(()=>1)"); s.cdp=s.pg.context.new_cdp_session(s.pg); s.last=None; return s
+        s.pg.goto(uri(ENG+"/film.html")+"?dir="+os.path.basename(HERE)); s.pg.evaluate("document.fonts.ready.then(()=>1)"); s.cdp=s.pg.context.new_cdp_session(s.pg); s.last=None; return s
     def __exit__(s,*a): s.b.close(); s.p.stop()
     def load(s,n): s.last=None; s.pg.evaluate("([s,p,st])=>{globalThis.STEP=st;load(s,p)}",[BY[n],D["parts"],D["step"]])
     def shot(s,t):
@@ -78,7 +74,7 @@ if __name__=="__main__":
         todo=[j for j in jobs if not os.path.exists(j[3])]; print("要畫",len(todo),"/",len(jobs),"個片段",flush=True)
         with heavy("渲染"), ProcessPoolExecutor(WORKERS) as ex: e=sum(ex.map(chunk,todo),[])
         assert not e,e
-        use={j[3] for j in jobs}; [os.remove(x) for x in glob.glob(d+"/*.mp4") if x not in use]
-        open(f"{d}/list","w").write("".join(f"file '{j[3]}'\n" for j in jobs))
-        open(f"{d}/meta","w").write(";FFMETADATA1\n"+"".join(f"[CHAPTER]\nTIMEBASE=1/1000\nSTART={int(s['start']*1000)}\nEND={int((s['start']+s['dur'])*1000)}\ntitle={D['parts'][s['part']]}｜{s['title']}\n" for s in TL))
+        use={os.path.basename(j[3]) for j in jobs}; [os.remove(x) for x in glob.glob(d+"/*.mp4") if os.path.basename(x) not in use]
+        open(f"{d}/list","w",newline="\n").write("".join(f"file '{os.path.basename(j[3])}'\n" for j in jobs))
+        open(f"{d}/meta","w",newline="\n").write(";FFMETADATA1\n"+"".join(f"[CHAPTER]\nTIMEBASE=1/1000\nSTART={int(s['start']*1000)}\nEND={int((s['start']+s['dur'])*1000)}\ntitle={D['parts'][s['part']]}｜{s['title']}\n" for s in TL))
         subprocess.run(["ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i",f"{d}/list","-i",f"{HERE}/build/voice.wav","-i",f"{d}/meta","-map","0:v","-map","1:a","-map_metadata","2","-c:v","copy","-c:a","aac","-b:a","160k","-movflags","+faststart",f"{HERE}/{NARR.OUT}"],check=True)

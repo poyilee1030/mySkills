@@ -34,6 +34,7 @@
 
 - Chrome 偶爾回 `Unable to capture screenshot`：已經自動重試。中斷了直接重跑，畫好的片段會沿用。
 - 量過的數字（20 核心、11 個程序）：24 分鐘的影片全部重畫約 2 分 40 秒，改一場約 30 秒；成品約 3 MB / 分鐘。旁白約每分鐘 320 字（含英文與停頓）。
+- Windows：改引擎時，`glob` 回傳反斜線、自己組的路徑是正斜線，比對要用 `os.path.basename`（曾把剛畫好的片段全刪掉）；`file://` 網址用 `common.uri()`；給 ffmpeg 讀的清單寫 LF。等寬字是 `film.html` 的 `Step Mono`（Cascadia Mono 校成 0.6 em），換字型時反白框要重看。
 - 渲染與語音辨識都會用掉大部分 CPU，不要兩件一起跑（`heavy.lock` 會讓後來的排隊）。
 
 ## 看定格時特別容易漏的(Step 4-a 到 Step 5 抓到的)
