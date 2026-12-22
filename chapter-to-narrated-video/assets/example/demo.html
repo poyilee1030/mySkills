@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>示範：讓一顆 LED 閃</title>
+<style>:root{--panel-2:#182927;--hair:#26393a;--fg:#dce6e2;--muted:#92a6a1;--font-body:"Noto Sans TC",sans-serif;--font-mono:monospace}
+.s-box{fill:var(--panel-2);stroke:var(--hair);stroke-width:1.5}.s-lbl{font:500 15px var(--font-body);fill:var(--fg)}.s-mono{font:12px var(--font-mono);fill:var(--muted)}</style>
+<svg viewBox="0 0 800 260"><rect class="s-box" x="30" y="70" width="200" height="110" rx="6"/><text class="s-lbl" x="130" y="118" text-anchor="middle">程式</text><text class="s-mono" x="130" y="146" text-anchor="middle">write(1)</text>
+<rect class="s-box" x="300" y="70" width="200" height="110" rx="6"/><text class="s-lbl" x="400" y="118" text-anchor="middle">kernel</text><text class="s-mono" x="400" y="146" text-anchor="middle">brightness</text>
+<rect class="s-box" x="570" y="70" width="200" height="110" rx="6"/><text class="s-lbl" x="670" y="118" text-anchor="middle">LED</text><text class="s-mono" x="670" y="146" text-anchor="middle">pin 29</text>
+<path d="M230,125 L300,125 M500,125 L570,125" stroke="#92a6a1" stroke-width="2"/></svg>
+<pre>while True:
+    led.write("1")
+    time.sleep(0.5)
+    led.write("0")
+    time.sleep(0.5)</pre></html>
