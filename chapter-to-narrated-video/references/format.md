@@ -6,7 +6,7 @@
 ## narr.py：旁白就是時間軸
 
 ```python
-REPO="~/path/to/repo"        # 來源檔的根目錄；DOC 與 spec 的 src 都相對於它
+REPO="~/path/to/repo"        # 來源檔的根目錄；DOC 與 spec 的 src 都相對於它。工作目錄就在 repo 底下時省略，會自己找到
 STEP="Step 1"                # 左上角的標籤
 DOC="docs/step01.html"       # 來源章；不是 HTML 時省略，就沒有圖可取
 OUT="step01_complete.mp4"

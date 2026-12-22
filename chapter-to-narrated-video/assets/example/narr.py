@@ -1,4 +1,5 @@
-# 範例：每種版型各一場。REPO 是來源檔的根目錄（省略時就是這個資料夾）
+# 範例：每種版型各一場。REPO 是來源檔的根目錄；範例的來源就在這個資料夾，所以要寫明（放在 repo 底下的章不用寫）
+import os; REPO=os.path.dirname(os.path.abspath(__file__))
 STEP="範例"
 DOC="demo.html"
 OUT="example_complete.mp4"

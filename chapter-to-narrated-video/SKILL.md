@@ -19,21 +19,27 @@ description: 把教學章(docs/*.html)、文件或一段 code 做成有中文旁
 2. **多支影片一支一支依序做**:這一支渲染完、檢查通過、回報了,才開始讀下一支的來源。
    不同時開兩支,也不為了省時間把後面幾支先寫一半。每完成一支用兩三句話回報(路徑、長度、要留意的),接著做下一支,不用等使用者回答。
 3. **預設做完整版**:來源的每一節都講到,長度不限,以講清楚為準。使用者說要短版、試做才縮。
-4. **影片與工作檔放 repo 外**(例如 `~/step_videos/`),不 commit。來源(HTML、程式碼)一律不改;來源寫錯時在影片裡更正(見第 3 節)。
+4. **工作目錄預設放在來源 repo 底下的 `step_videos/`,納入版控**:旁白稿、畫面、引擎、實驗都 commit;`.gitignore` 擋掉 `*.mp4`,
+   以及能重建的 `build/`、`venv/`(一章約 500 MB,`voice.wav` 單檔就超過 GitHub 的 100 MB 上限)。每完成一支就 commit 那一章的原始檔(照 repo 的慣例),push 等使用者說。
+   來源不在 git repo 裡、或 repo 不是使用者自己的,才放 `~/step_videos/`。來源(HTML、程式碼)一律不改;來源寫錯時在影片裡更正(見第 3 節)。
 5. **旁白文字會送到微軟**(edge-tts 是非官方工具,要連網)。來源是公開教材或使用者已經同意過就直接做;
    來源像是公司內部或私人內容、又沒談過這件事,先問。不能外傳時改用離線合成(Piper、Kokoro)或請使用者錄音。
 6. 自己聽不到聲音、也沒辦法像人一樣連續看完影片。這兩件事在回報裡說清楚,不要寫成「聽過沒問題」。
 
 ## 1. 準備工作目錄
 
-`<S>` 是這個 skill 的目錄。工作目錄已經有 `engine/` 就沿用,不要重複複製(蓋掉會讓舊章的快取全部失效)。
+`<S>` 是這個 skill 的目錄,`<W>` 是工作目錄(預設 `<repo>/step_videos`)。工作目錄已經有 `engine/` 就沿用,不要重複複製(蓋掉會讓舊章的快取全部失效)。
 
 ```bash
-mkdir -p ~/step_videos && cp -r <S>/assets/engine ~/step_videos/
-bash ~/step_videos/engine/setup.sh      # 建 venv、檢查 ffmpeg / Chrome / node / 字型,最後印出 PY=…
+mkdir -p <W> && cp -r <S>/assets/engine <W>/ && cp <S>/assets/gitignore <W>/.gitignore
+bash <W>/engine/setup.sh      # 建 venv、檢查 ffmpeg / Chrome / node / 字型,最後印出 PY=…
 ```
 
-第一次在新機器上用,先跑範例確認整條路是通的(約 1 分鐘):把 `<S>/assets/example` 複製成 `~/step_videos/example`,照第 5、6 節的指令跑一遍。
+第一次在新機器上用,先跑範例確認整條路是通的(約 1 分鐘):把 `<S>/assets/example` 複製成 `<W>/example`,照第 5、6 節的指令跑一遍,跑完刪掉。
+
+第一次放進某個 repo 時,看它有沒有會掃全部檔案的檢查(檔頭格式、lint、授權),照它的慣例把 `step_videos/` 列為例外。
+clone 到新機器後先跑 `setup.sh`;`build/` 是空的,`tts.py` 會重新合成語音(要連網)。
+**commit 之前看一遍 `git add -An` 的清單**:不放編譯出來的執行檔、產生過程的中間檔、別人的原始碼副本(改記網址、版本、行號)。
 
 ## 2. 讀完來源,排場次
 
@@ -51,7 +57,7 @@ bash ~/step_videos/engine/setup.sh      # 建 venv、檢查 ffmpeg / Chrome / no
 - 用講話的句子,不是把章的文字念出來。一句一個意思,先講結論或現象再講理由。
 - 字幕與念法分開:字幕是正確的寫法(`GPIOC`、`687`),念法是念得對的寫法。數字多的章用 `saynum.raw()` 自動換,不必每句手寫(見 format.md)。
 - 名詞第一次出現就交代;比喻要能對回實際機制。
-- **來源沒寫、自己補上的機制說明(為了畫動畫常會補),要先查上游原始碼或手冊**,查證的檔案放 `<章>/exp/`,畫面上標出處。逐行比對抓不到這種錯。
+- **來源沒寫、自己補上的機制說明(為了畫動畫常會補),要先查上游原始碼或手冊**,查到的網址、版本、行號記在 `<章>/exp/README.md`,畫面上標出處。逐行比對抓不到這種錯。
 - 數字只用來源的實測;推論要講「推測」「照原始碼推論」,沒實測的講「沒有實測」。
 - 自我測驗每題停 4 秒再講答案。
 
@@ -71,7 +77,7 @@ bash ~/step_videos/engine/setup.sh      # 建 venv、檢查 ffmpeg / Chrome / no
 
 ## 5. 檢查到乾淨
 
-在 `~/step_videos/engine/` 執行,`PY` 是 setup.sh 印的那個,`<章>` 是章的資料夾名:
+在 `<W>/engine/` 執行,`PY` 是 setup.sh 印的那個,`<章>` 是章的資料夾名:
 
 ```bash
 $PY figs.py <章> grid          # 取章裡的圖;看 build/grid_f*.png 定座標

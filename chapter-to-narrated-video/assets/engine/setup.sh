@@ -3,7 +3,7 @@
 set -u
 W="$(cd "$(dirname "$0")/.." && pwd)"
 [ -x "$W/venv/bin/python" ] || python3 -m venv --system-site-packages "$W/venv" || exit 2
-"$W/venv/bin/pip" install -q edge-tts faster-whisper pypinyin playwright numpy || exit 2
+"$W/venv/bin/python" -m pip install -q edge-tts faster-whisper pypinyin playwright numpy || exit 2
 bad=0
 for c in ffmpeg ffprobe node; do command -v "$c" >/dev/null || { echo "缺 $c"; bad=1; }; done
 command -v google-chrome >/dev/null || ls ~/.cache/ms-playwright/chromium-* >/dev/null 2>&1 || { echo "沒有 Chrome：執行 $W/venv/bin/playwright install chromium"; bad=1; }
