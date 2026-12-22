@@ -21,6 +21,8 @@ def zh(n):
     return o
 def toks(s):
     s=re.sub(r"(\d)[,，](\d{3})",r"\1\2",s); s=s.replace("MHz"," megahertz").replace("ms","毫秒").replace("兩","二").replace("两","二")
+    s=re.sub(r"([\d.]+)\s*[%％]",r"百分之\1",s); s=re.sub(r"(\d)\s*(毫?)(?:欧姆|Ω|ohms?)",r"\1\2歐姆",s); s=re.sub(r"(\d)\s*[Ww](?![a-z])",r"\1瓦",s); s=re.sub(r"(\d)\s*[Aa](?![a-z])",r"\1安培",s); s=re.sub(r"(\d)\s*[Vv](?![a-z])",r"\1伏特",s)
+    s=re.sub(r"(\d+)\.(\d+)",lambda m:zh(m[1])+"點"+"".join(D[int(c)] for c in m[2]),s)
     s=re.sub(r"\d+",lambda x:zh(x.group()).replace("兩","二"),s); out=[]
     for x in re.findall(r"[A-Za-z]+|[\u4e00-\u9fff]+",s): out+=lazy_pinyin(x) if x[0]>"z" else ([*x.lower()] if x.isupper() or len(x)<2 else [x.lower()])
     return out
