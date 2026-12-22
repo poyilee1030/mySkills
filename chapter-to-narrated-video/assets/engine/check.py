@@ -13,4 +13,4 @@ n=sum(s['frames'] for s in S); vs=[x for x in p['streams'] if x['codec_type']=='
 print('格數',vs['nb_frames'],'應為',n,'｜章節',len(p['chapters']),'｜',[(x['codec_type'],x['duration']) for x in p['streams'][:2]])
 ends=[float(x) for x in re.findall(r'silence_end: ([\d.]+)',e)]; d=[]
 for s in S: a=s['start']+s['subs'][0][0]; d.append((min(ends,key=lambda x:abs(x-a))-a,s['name']))
-print('聲音開頭 − 字幕：',min(d),max(d)); print(re.findall(r'I:\s+\S+ LUFS',e)[-1],re.findall(r'Peak:\s+\S+ dBFS',e)[-1]); print('解碼錯誤',len(re.findall('error|corrupt',v,re.I)),'｜全黑片段',len(re.findall('black_start',v)))
+print('聲音開頭 − 字幕：',min(d),max(d)); print(re.findall(r'I:\s+\S+ LUFS',e)[-1],re.findall(r'Peak:\s+\S+ dBFS',e)[-1]); print('解碼錯誤',len([l for l in v.splitlines() if re.search('error|corrupt',l,re.I) and not re.match(r'\s*title\s*:',l)]),'｜全黑片段',len(re.findall('black_start',v)))
