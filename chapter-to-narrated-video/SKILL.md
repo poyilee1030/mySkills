@@ -31,7 +31,7 @@ description: 把教學章(docs/*.html)、文件或一段 code 做成有中文旁
 `<S>` 是這個 skill 的目錄,`<W>` 是工作目錄(預設 `<repo>/step_videos`)。工作目錄已經有 `engine/` 就沿用,不要重複複製(蓋掉會讓舊章的快取全部失效)。
 
 ```bash
-mkdir -p <W> && cp -r <S>/assets/engine <W>/ && cp <S>/assets/gitignore <W>/.gitignore
+mkdir -p <W> && cp -r <S>/assets/engine <W>/ && cp <S>/assets/gitignore <W>/.gitignore && cp <S>/assets/gitattributes <W>/.gitattributes
 bash <W>/engine/setup.sh      # 建 venv、檢查 ffmpeg / Chrome / node / 字型,最後印出 PY=…
 ```
 

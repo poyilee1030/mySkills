@@ -9,7 +9,7 @@ for i,x in enumerate(re.findall(r'<svg\b.*?</svg>',re.sub(r'<script\b.*?</script
     for a,b in getattr(m,'FIG_REPLACE',[]): x=x.replace(a,b)
     out[f'f{i}']=dict(vb=[float(q) for q in vb.group(1).replace(',',' ').split()],html=re.sub(r'^<svg[^>]*>|</svg>$','',x))
 css=''.join(re.findall(r'<style[^>]*>(.*?)</style>',s,flags=re.S))+':root{--font-body:"Noto Sans CJK TC","Noto Sans TC";--font-mono:"Noto Sans Mono","Step Mono","Noto Sans Mono CJK TC","Noto Sans TC";--font-display:"Noto Sans CJK TC","Noto Sans TC"}'
-open(D+'/figs.js','w').write('const FIG='+json.dumps(out,ensure_ascii=False)+';\nconst FIGCSS='+json.dumps(css)+';\n')
+open(D+'/figs.js','w',newline='\n').write('const FIG='+json.dumps(out,ensure_ascii=False)+';\nconst FIGCSS='+json.dumps(css)+';\n')
 for k,d in out.items(): print(k,d['vb'],'｜'.join(html.unescape(t).strip() for t in re.findall(r'>([^<>]+)<',d['html']) if t.strip())[:260])
 if 'grid' in sys.argv:
     from playwright.sync_api import sync_playwright
