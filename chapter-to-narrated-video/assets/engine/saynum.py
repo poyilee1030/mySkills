@@ -18,6 +18,8 @@ def zh(n):
 UNIT=[("mΩ","毫歐姆"),("µV","微伏"),("µA","微安"),("µs","微秒"),("mV","毫伏"),("mA","毫安"),("mW","毫瓦"),("ms","毫秒"),("kHz","千赫"),("MHz"," megahertz"),("Hz","赫茲"),("KB"," K B"),("Ω","歐姆"),("V","伏特"),("A","安培"),("W","瓦"),("°C","度")]
 def num(s):
     hx=lambda h:" ".join(D[int(c)] if c.isdigit() else c.upper() for c in h)
+    s=re.sub(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])",lambda m:m[0].replace(",",""),s)  # 70,000 → 70000
+    s=re.sub(r"(?<![\d.])\d+(?:\.\d+){2,}(?![\d.])",lambda m:"點".join(zh(x) for x in m[0].split(".")),s)  # 版本號 0.22.6
     s=re.sub(r"0x([0-9A-Fa-f]+)",lambda m:"零 X "+hx(m[1]),s)
     s=re.sub(r"(?<![A-Za-z0-9])(?=[0-9]*[A-F])(?=[A-F]*[0-9]|[A-F]{4})[0-9A-F]{4}(?![A-Za-z0-9])",lambda m:hx(m[0]),s)
     s=re.sub(r"([\d.]+)\s*%",r"百分之\1",s)
