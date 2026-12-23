@@ -19,7 +19,7 @@ if [ "${OS:-}" = Windows_NT ]; then
 else
     command -v google-chrome >/dev/null || ls ~/.cache/ms-playwright/chromium-* >/dev/null 2>&1 || { echo "沒有 Chrome：執行 $PY -m playwright install chromium"; bad=1; }
     fc-list :lang=zh-tw family | grep -q "Noto Sans CJK TC" || { echo "缺字型 Noto Sans CJK TC（fonts-noto-cjk）"; bad=1; }
-    fc-list : family | grep -q "Noto Sans Mono" || { echo "缺字型 Noto Sans Mono"; bad=1; }
+    fc-list : family | tr ',' '\n' | grep -qx "Noto Sans Mono" || { echo "缺字型 Noto Sans Mono"; bad=1; }
     [ $bad = 0 ] && echo "準備好了：PY=$PY"
 fi
 exit $bad

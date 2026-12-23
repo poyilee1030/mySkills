@@ -7,7 +7,7 @@ VOICE,RATE,FPS=getattr(NARR,"VOICE","zh-TW-HsiaoChenNeural"),getattr(NARR,"RATE"
 LEAD,TAIL=.45,.5; norm=lambda s: re.sub(r"[\W_]+","",s).lower(); sem=asyncio.Semaphore(5); os.makedirs("build/tts",exist_ok=True)
 async def synth(text):
     k=hashlib.sha256(f"{VOICE}|{RATE}|{text}".encode()).hexdigest()[:20]; b=f"build/tts/{k}"
-    if not os.path.exists(b+".json"):
+    if not (os.path.exists(b+".json") and os.path.exists(b+".wav")):
         async with sem:
             for n in range(4):
                 try:
@@ -19,8 +19,11 @@ async def synth(text):
                 except Exception as e:
                     if n==3: raise
                     await asyncio.sleep(1.5*(n+1))
-        p=await asyncio.create_subprocess_exec("ffmpeg","-y","-loglevel","error","-i",b+".mp3","-ar","48000","-ac","1",b+".wav"); await p.wait()
-        json.dump(words,open(b+".json","w"))
+        tmp=f"{b}.{id(words)}.tmp.wav"
+        p=await asyncio.create_subprocess_exec("ffmpeg","-y","-loglevel","error","-i",b+".mp3","-ar","48000","-ac","1",tmp)
+        if await p.wait(): raise RuntimeError(f"ffmpeg 轉檔失敗（結束碼 {p.returncode}）：{b}.mp3")
+        os.replace(tmp,b+".wav")
+        with open(b+".json","w") as f: json.dump(words,f)   # 最後才寫：有 .json 就代表這一句完整
     return b,json.load(open(b+".json"))
 def groups(ch):
     g=[[]]
@@ -42,7 +45,7 @@ async def main():
             if pos!=tot: print("WARN 字數不合",name,pos,tot)
             q=0
             for sub,say,cue in x:
-                o=min((r for r in table if r[0]>=q),key=lambda r:r[0])[1]; subs.append([round(t+o,3),sub]); q+=len(norm(say))
+                o=min((r for r in table if r[0]>=q),key=lambda r:r[0],default=table[-1])[1]; subs.append([round(t+o,3),sub]); q+=len(norm(say))
                 if cue: cues[cue]=round(t+o,3)
             place.append((t,b)); t+=words[-1][0]+words[-1][1]
         end=t; n=int(np.ceil((end+(1.9 if i==len(SCENES)-1 else TAIL))*FPS)); a=np.zeros(n*48000//FPS,np.float32)
