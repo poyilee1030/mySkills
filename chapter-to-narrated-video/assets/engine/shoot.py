@@ -2,7 +2,7 @@
   shoot.py <章> audit [場名…]           每一場在每個提示之後與結尾檢查版面（重疊、超出），約幾秒
   shoot.py <章> sheet [場名…|場名:提示…]   每一場結尾的定格，拼成 build/sheet*.jpg
   shoot.py <章> film      只重畫內容有變的場，再接起來、放進章節標記"""
-import base64, glob, hashlib, json, os, shutil, subprocess, sys
+import base64, glob, hashlib, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 from common import chapter, heavy, launch, uri, ENG
@@ -30,11 +30,12 @@ def audit(names):
     with Page() as p:
         for n in names:
             try:
-                p.load(n); s=BY[n]; seen=set(); out+=[f"[{n}] {m}" for m in p.pg.evaluate("n=>cueCheck(n)",n)]
+                p.load(n); s=BY[n]; seen=set()
                 for t in sorted({min(v+x,last(s)) for v in s["cues"].values() for x in (.6,1.6,2.8)}|{last(s)}):
                     p.pg.evaluate("t=>render(t)",t)
                     for m in p.pg.evaluate("audit()"):
                         if m not in seen: seen.add(m); out.append(f"[{n} {t:.1f}s] {m}")
+                out+=[f"[{n}] {m}" for m in p.pg.evaluate("n=>cueCheck(n)",n)]
             except Exception as e: out.append(f"[{n}] 錯誤 {str(e)[:300]}")
         return out+p.errs
 def still(names):
@@ -43,8 +44,10 @@ def still(names):
             n,_,c=x.partition(":"); p.load(n); s=BY[n]; open(f"{HERE}/build/stills/{i:03}.jpg","wb").write(p.shot(min(s["cues"][c]+1.6,last(s)) if c else last(s)))
 def keys():
     common=b"".join(open(f,"rb").read() for f in (ENG+"/core.js",ENG+"/templates.js",ENG+"/film.html",HERE+"/figs.js"))
-    extra=open(HERE+"/scenes.js").read().split("Object.assign(scenes")[0]
-    with Page() as p: src={n:p.pg.evaluate("n=>sceneKey(n)",n) for n in BY}
+    with Page() as p: src={n:p.pg.evaluate("n=>sceneKey(n)",n) for n in BY}; fns=p.pg.evaluate("()=>Object.values(scenes).map(String)")
+    extra=open(HERE+"/scenes.js",encoding="utf-8").read()  # 每一場的函式以外都算共用（常數、小工具，不管寫在哪裡）
+    for x in fns: extra=extra.replace(x,"")
+    extra=re.sub(r"[\s,]+"," ",extra)  # 抽掉函式留下的逗號與空行：多一場、少一場不影響別場
     return {n:hashlib.sha256((extra+src[n]+json.dumps([{k:v for k,v in BY[n].items() if k!="start"},D["parts"],D["step"]])).encode()+common).hexdigest()[:20] for n in BY}
 PG=None
 def page():  # 每個程序只開一次瀏覽器，片段之間沿用

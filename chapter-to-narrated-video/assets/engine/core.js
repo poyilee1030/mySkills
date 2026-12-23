@@ -28,7 +28,7 @@ globalThis.fade=(e,v)=>e.setAttribute('opacity',v);
 const scenes={};
 let CUR,upd,root,sub;
 /* 一次只建一場：時間從這一場的 0 秒起算。sceneKey() 給快取用：這一場的內容沒變就不重畫 */
-function load(s,parts){V.querySelectorAll(':scope>:not(defs)').forEach(e=>e.remove());CUR=s;E('rect',{width:1920,height:1080,fill:C.bg});root=G();upd=scenes[s.name](root,s.cues,0);
+function load(s,parts){V.querySelectorAll(':scope>:not(defs)').forEach(e=>e.remove());CUR=s;s.miss=new Set();const cues=new Proxy(s.cues,{get(o,k){if(typeof k==='string'&&!(k in o))s.miss.add(k);return o[k]}});E('rect',{width:1920,height:1080,fill:C.bg});root=G();upd=scenes[s.name](root,cues,0);
   const h=G();const lb=T(h,120,72,30,STEP,{style:'fill:'+C.cop,'font-weight':700});T(h,120+lb.getComputedTextLength()+24,72,28,s.title,{style:'fill:'+C.mut});
   const dx=76,x0=1794-(parts.length-1)*dx,k=s.part;E('line',{x1:x0,x2:x0+(parts.length-1)*dx,y1:52,y2:52,stroke:C.hair,'stroke-width':5},h);E('line',{x1:x0,x2:x0+k*dx,y1:52,y2:52,stroke:C.cop,'stroke-width':5},h);
   parts.forEach((p,i)=>{E('circle',{cx:x0+i*dx,cy:52,r:9,'stroke-width':4,fill:i<k?C.cop:i===k?C.fg:C.bg,stroke:i<=k?C.cop:C.hair},h);T(h,x0+i*dx,94,24,p,{...mid,style:'fill:'+(i===k?C.fg:i<k?C.cop:C.mut)})});
@@ -40,9 +40,10 @@ function audit(){const L=[];const vis=e=>{let o=1;for(let n=e;n&&n!==V;n=n.paren
   const R=[...root.querySelectorAll('text')].filter(e=>e.textContent.trim()&&vis(e)>.4).map(e=>{const r=e.getBoundingClientRect(),f=+e.getAttribute('font-size')||20;return{s:e.textContent.trim().slice(0,30),x:r.x,y:r.y+r.height/2-f*.42,r:r.right,b:r.y+r.height/2+f*.42,p:+e.getAttribute('data-panel')||0}});
   R.forEach((a,i)=>{if(a.x<60||a.r>1862||a.b>950||a.y<98)L.push('超出畫面 '+a.s+` x=${a.x|0}..${a.r|0} y=${a.y|0}..${a.b|0}`);if(a.p&&a.r>a.p-8)L.push('超出程式碼框 '+a.s);for(let j=i+1;j<R.length;j++){const b=R[j],w=Math.min(a.r,b.r)-Math.max(a.x,b.x),h=Math.min(a.b,b.b)-Math.max(a.y,b.y);if(w>5&&h>5)L.push(`重疊 「${a.s}」×「${b.s}」`)}});
   root.querySelectorAll('rect').forEach(e=>{if(vis(e)<.4)return;const r=e.getBoundingClientRect();if(r.width&&(r.x<40||r.right>1880||r.bottom>962))L.push(`方塊超出畫面 x=${r.x|0}..${r.right|0} y=${r.y|0}..${r.bottom|0}`)});
+  root.querySelectorAll('*').forEach(e=>{for(const a of e.attributes)if(!/href$/.test(a.name)&&/\bNaN\b|\bundefined\b/.test(a.value))L.push(`算不出來的屬性 <${e.tagName}> ${a.name}="${a.value.slice(0,40)}"`)});
   const q=sub.getBoundingClientRect();if(q.width>1800)L.push('字幕太長 '+sub.textContent);return L}
 
-/* 旁白裡的提示和版型用到的提示要互相對得上 */
-function cueCheck(n){const L=[],c=CUR.cues,sp=typeof SPEC!=='undefined'&&SPEC[n];if(!sp){if(!scenes[n])L.push('沒有這一場的畫面');return L}
-  const used=new Set();const w=o=>{if(Array.isArray(o))o.forEach(w);else if(o&&typeof o==='object'){if(typeof o.cue==='string')used.add(o.cue);Object.values(o).forEach(w)}};w(sp);if(sp.t==='qa')['c','r','b','x'].forEach(x=>{if(sp[x])used.add(x)});if(sp.t==='errata')['w','x','r',...(sp.why?['e']:[])].forEach(x=>used.add(x));if(sp.t==='quiz')(sp.a||[]).forEach(a=>used.add(a[0]));
+/* 畫面用到的提示旁白都要有。手繪場靠 load() 的 Proxy 記下讀不到的（s.miss），所以要在 render() 過之後才叫 */
+function cueCheck(n){const L=[],c=CUR.cues,sp=typeof SPEC!=='undefined'&&SPEC[n],used=new Set(CUR.miss);if(!sp){used.forEach(x=>L.push('畫面用了旁白沒有的提示 '+x));return L}
+  const w=o=>{if(Array.isArray(o))o.forEach(w);else if(o&&typeof o==='object'){if(typeof o.cue==='string')used.add(o.cue);Object.values(o).forEach(w)}};w(sp);if(sp.t==='qa')['c','r','b','x'].forEach(x=>{if(sp[x])used.add(x)});if(sp.t==='errata')['w','x','r',...(sp.why?['e']:[])].forEach(x=>used.add(x));if(sp.t==='quiz')(sp.a||[]).forEach(a=>used.add(a[0]));
   used.forEach(x=>{if(!(x in c))L.push('版型用了旁白沒有的提示 '+x)});return L}

@@ -1,6 +1,8 @@
 /* 完整版共用版型：listing（程式碼／終端機＋右側編號說明）、table、qa、quiz、fig（教學章原圖＋鏡頭移動） */
 const at=(c,k)=>k==null?-9:c[k]; const NUM='①②③④⑤⑥⑦⑧⑨';
 const lines=(p,x,y,s,str,lh,o={})=>str.split('\n').map((q,i)=>(o.mono?M:T)(p,x,y+i*lh,s,q,Object.fromEntries(Object.entries(o).filter(([k])=>k!=='mono'))));
+/* 現在講到哪一個：時間已到的裡面提示最晚的（列的順序和旁白不同時也對）；同時的取後面那個 */
+const latest=(L,t)=>L.reduce((k,o,i)=>t>=o.a&&(k<0||o.a>=L[k].a)?i:k,-1);
 const TPL={
 listing(g,c,sp){
   const W=sp.w||1060,fs=sp.fs||25,lh=sp.lh||Math.round(fs*1.62),cw=fs*.6,X=120,Y=168,n=sp.lines.length,H=n*lh+44,term=sp.kind!=='code';
@@ -9,7 +11,7 @@ listing(g,c,sp){
   const used={};let ny=Y+6;const nx=X+W+36,ms=sp.marks.map((m,i)=>{const hs=(m.r||[]).map(([a,b,c0,c1])=>E('rect',{x:c0==null?X+3:X+28+c0*cw-6,y:Y+22+lh*(a-1)+lh*.02,width:c0==null?W-6:(c1-c0)*cw+12,height:lh*(b-a+1)*.98,rx:5,fill:C.cop},hls));
     const k=G(g);const r=m.r&&m.r[0];T(k,nx,ny+30,30,NUM[i],{style:'fill:'+C.cop,'font-weight':700});const ds=m.d?m.d.split('\n'):[];const tl=m.n.split('\n');lines(k,nx+44,ny+30,28,m.n,38,{'font-weight':600});ds.forEach((d,j)=>T(k,nx+44,ny+30+tl.length*38+j*34,24,d,{style:'fill:'+C.mut}));ny+=tl.length*38+ds.length*34+(sp.gap??26);
     const bd=r?T(p,X+W-34-36*(used[r[0]]=(used[r[0]]??-1)+1),Y+24+lh*(r[0]-1+.74),26,NUM[i],{style:'fill:'+C.cop,'font-weight':700}):null;return{hs,k,bd,a:at(c,m.cue)}});
-  return t=>{show(p,t,0,.4);let cur=-1;ms.forEach((m,i)=>{if(t>=m.a+.05)cur=i});ms.forEach((m,i)=>{show(m.k,t,m.a+.15,.35);const v=ez(t,m.a+.05,.3);m.hs.forEach(h=>set(h,{'fill-opacity':v*(i===cur?.3:.09)}));if(m.bd)set(m.bd,{opacity:v})})}
+  return t=>{show(p,t,0,.4);const cur=latest(ms,t-.05);ms.forEach((m,i)=>{show(m.k,t,m.a+.15,.35);const v=ez(t,m.a+.05,.3);m.hs.forEach(h=>set(h,{'fill-opacity':v*(i===cur?.3:.09)}));if(m.bd)set(m.bd,{opacity:v})})}
 },
 table(g,c,sp){
   const fs=sp.fs||30,y0=sp.y||236,rh=sp.rh||104,x0=120,W=1680;const h=G(g);if(sp.title)T(h,x0,sp.ty||170,34,sp.title,{'font-weight':600});
@@ -17,7 +19,7 @@ table(g,c,sp){
   let y=y0;const rs=sp.rows.map(r=>{const k=G(g),H=r.h||rh;const b=E('rect',{x:x0,y,width:W,height:H-12,rx:8,fill:C.p2,stroke:C.hair,'stroke-width':2.5},k);
     r.cells.forEach((s,i)=>{const L=s.split('\n'),lh=fs*1.36,cy=y+(H-12)/2-(L.length-1)*lh/2+fs*.36;const col=(r.colors||[])[i]||(i?C.fg:C.cop);lines(k,sp.cols[i][0],cy,i?fs:fs+1,s,lh,{mono:(sp.mono||[]).includes(i),style:'fill:'+col,'font-weight':i?400:600})});y+=H;return{k,b,a:at(c,r.cue)}});
   const ft=sp.foot?G(g):null;if(ft)T(ft,960,sp.foot.y||y+44,30,sp.foot.s,{...mid,style:'fill:'+C.cop});
-  return t=>{show(h,t,0,.4);let cur=-1;rs.forEach((r,i)=>{if(t>=r.a)cur=i});rs.forEach((r,i)=>{show(r.k,t,r.a-.05,.4);set(r.b,{stroke:i===cur?C.cop:C.hair,'stroke-width':i===cur?4:2.5})});if(ft)show(ft,t,at(c,sp.foot.cue))}
+  return t=>{show(h,t,0,.4);const cur=latest(rs,t);rs.forEach((r,i)=>{show(r.k,t,r.a-.05,.4);set(r.b,{stroke:i===cur?C.cop:C.hair,'stroke-width':i===cur?4:2.5})});if(ft)show(ft,t,at(c,sp.foot.cue))}
 },
 qa(g,c,sp){
   const q=G(g);T(q,120,186,27,(sp.tag||'面試題')+' '+sp.n+' / '+(sp.of||5),{style:'fill:'+C.cop,'font-weight':600});lines(q,120,256,46,sp.q,62,{'font-weight':700});
@@ -40,7 +42,7 @@ errata(g,c,sp){
 },
 fig(g,c,sp){
   const F=FIG[sp.fig],DX=120,DY=128,DW=1680,DH=sp.h||770;const s=E('svg',{x:DX,y:DY,width:DW,height:DH,viewBox:F.vb.join(' '),preserveAspectRatio:'xMidYMid meet'},g);const inner=E('g',{},s);inner.innerHTML=F.html;
-  const vs=sp.views.map(v=>({a:at(c,v.cue),box:v.box,hs:(v.hl||[]).map(([x,y,w,h])=>E('rect',{x,y,width:w,height:h,rx:5,fill:'none',stroke:'#ffd9a8','stroke-width':3},s))}));
+  const vs=sp.views.map(v=>({a:at(c,v.cue),box:v.box,hs:(v.hl||[]).map(([x,y,w,h])=>E('rect',{x,y,width:w,height:h,rx:5,fill:'none',stroke:'#ffd9a8','stroke-width':3},s))})).sort((p,q)=>p.a-q.a);  // 鏡頭照講到的先後走
   return t=>{let i=0;vs.forEach((v,k)=>{if(t>=v.a-.25)i=k});const k=i?ez(t,vs[i].a-.25,.8):1,p=vs[Math.max(0,i-1)].box,q=vs[i].box;set(s,{viewBox:q.map((v,j)=>p[j]+(v-p[j])*k).join(' ')});vs.forEach((v,j)=>v.hs.forEach(h=>set(h,{opacity:j===i?ez(t,v.a+.1,.3)*(.72+.28*Math.cos((t-v.a)*5)):0})))}
 }};
 function bindSpec(){for(const n in SPEC)scenes[n]=(g,c)=>TPL[SPEC[n].t](g,c,SPEC[n])}
